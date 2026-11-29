@@ -114,7 +114,7 @@ var PROGRAM = (function () {
   var CALENDAR_DAY = [
     'Lower A',
     'Upper A',
-    'Zone 2 walk or incline treadmill 40–45 min + 10 min mobility',
+    'Zone 2 walk, incline treadmill, elliptical or stair machine 40–45 min + 10 min mobility',
     'Lower B',
     'Upper B',
     'Boxing conditioning: 10 min footwork, then intervals (week 3 on) and a zone 2 walk',
@@ -155,7 +155,7 @@ var PROGRAM = (function () {
       'Tue: zone 2 walk or incline treadmill 40–45 min + 10 min mobility.',
       'Wed: Lower B, 70–80 min.',
       'Thu: Upper B, 75–85 min.',
-      'Fri: boxing conditioning. 10–12 min footwork, then intervals on bike or rower from week 3, then a 15 min zone 2 walk. Weeks 1–2 and deloads: footwork + 30 min zone 2 walk.',
+      'Fri: boxing conditioning. 10–12 min footwork, then intervals on bike, elliptical or rower from week 3, then a 15 min zone 2 walk (or elliptical). Weeks 1–2 and deloads: footwork + 30 min zone 2 walk.',
       'Sat: off. Optional easy zone 2 walk 30–45 min. Weekly review and export.',
       'Every lifting day starts with the warm-up, then the power drills, while you are fresh.',
       'Every day: PT exercises first, plus 5–10 min mobility. Upper days stay 72 hours apart (Mon and Thu) for the left shoulder.'
@@ -189,14 +189,17 @@ var PROGRAM = (function () {
       'Shoulder durability: cable external rotation (Upper A) and scap push-ups (Upper B), light and pain-free. Use your PT’s versions if they differ.',
       'Rotational core: landmine rotation, explosive cable woodchop, Pallof press and cable chop. Rotate from the hips and upper back, not the low back.',
       'Footwork (Fridays, 10–12 min): boxer’s stance, step-drag forward and back, lateral shuffles, pivots, and in-and-out steps on a line. Light on the feet; stay low-impact for the first 6 weeks.',
-      'Conditioning intervals (Fridays from week 3): 30 s hard, 90 s easy on bike or rower. Later in the year these can move to bag rounds.',
+      'Conditioning intervals (Fridays from week 3): 30 s hard, 90 s easy on bike, elliptical or rower. Later in the year these can move to bag rounds.',
       'No shadowboxing with snapping punches or bag work until your PT clears the shoulder.'
     ] },
     { id: 'zone2', title: 'Zone 2 cardio', lines: [
       'Zone 2 is a steady, purposeful pace where you can still talk in full sentences but would rather not sing.',
       'As a guide at 60, about 100–120 bpm. The talk test wins if your heart rate and the guide disagree, or if you take medication that affects heart rate.',
       'Tuesday 40–45 min, Friday 15–30 min after footwork, Saturday optional 30–45 min. Weeks 1–2 can start at 30–35 min.',
-      'Brisk walking, incline treadmill or easy bike all count. Log it under Log cardio.'
+      'Brisk walking, incline treadmill, easy bike, elliptical or stair machine all count. Log it under Log cardio and pick the machine you used.',
+      'Elliptical, zone 2: set the resistance so you hold 100–120 bpm (or the talk test) at a steady 120–140 strides a minute. Stand tall, weight through the whole foot. Until your PT clears the left shoulder, hold the fixed center handles lightly or let the moving arms just guide you; don’t push and pull hard with the arms. Low impact, kind to the knees.',
+      'Stair machine, zone 2: a slow, steady level where you can still talk (often level 3–6 to start). Whole foot on each step, stand tall, fingertips on the rails only; leaning on them cuts the effort and loads the shoulder and wrists. Harder than it looks: start at 10–15 min and build. It loads the knees more than walking; if they ache, switch to the elliptical.',
+      'Intervals (Fridays from week 3): the elliptical works well. Raise the resistance 2–4 levels and drive the pace for 30 s (8 of 10 effort), then 90 s easy at the base level. Light hands on the handles as above. The stair machine is zone 2 only: it changes speed too slowly for 30 s intervals.'
     ] },
     { id: 'travel', title: 'Missed weeks and swaps', lines: [
       'The app tracks your next session, not the calendar. Missed days never skip you ahead.',

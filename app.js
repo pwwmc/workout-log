@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.3';
+  var VERSION = '1.2.4';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -582,7 +582,7 @@
     return h + '</div>';
   }
 
-  var CARDIO_TYPES = ['Walk (zone 2)', 'Incline treadmill', 'Footwork + intervals', 'Footwork + walk', 'Intervals (bike)', 'Intervals (rower)', 'Other'];
+  var CARDIO_TYPES = ['Walk (zone 2)', 'Incline treadmill', 'Elliptical (zone 2)', 'Stair machine (zone 2)', 'Footwork + intervals', 'Footwork + walk', 'Intervals (bike)', 'Intervals (elliptical)', 'Intervals (rower)', 'Other'];
   function renderCardio() {
     if (!UI.cardio) UI.cardio = { date: today(), type: new Date().getDay() === 5 ? (DB.pos.wk >= 3 && P.INTERVALS[DB.pos.wk] ? 'Footwork + intervals' : 'Footwork + walk') : 'Walk (zone 2)', min: new Date().getDay() === 2 ? 45 : 40, dist: 2.0, hr: '', intervals: '', rpe: null, note: '' };
     var c = UI.cardio, isInt = /Intervals|intervals/.test(c.type);
