@@ -226,13 +226,16 @@ var PROGRAM = (function () {
       'Joint pain rising.'
     ] },
     { id: 'measure', title: 'How to measure', lines: [
-      'Measure once a month, first thing in the morning before eating or training, after using the bathroom. Three sites only: waist, shoulders, and both arms.',
+      'Measure once a month, first thing in the morning before eating or training, after using the bathroom. Six sites: waist, shoulders, hips, and both arms, thighs and calves. About 10 minutes.',
       'Use a flexible cloth tape (a self-locking one such as a MyoTape helps when measuring yourself). Stand relaxed and breathe normally. Read the tape to the nearest 0.25 in.',
       'Tape snug on the skin but not pressing in, and level all the way around. Take each measurement twice; if they differ by more than 0.25 in., take a third and use the average of the two closest.',
       'Waist: tape around the navel, level. Stand tall, belly relaxed (don’t suck in), and read at the end of a normal breath out.',
       'Shoulders: around the widest point of both shoulders (the outside of the delts), arms relaxed at your sides, tape passing over the top of the chest and the shoulder blades. Needs a helper or a mirror; if alone, use the same method every time.',
       'Arm (flexed): raise the arm to shoulder height, bend the elbow about 90 degrees and flex hard. Tape around the peak of the biceps, at a right angle to the upper arm. Left then right.',
-      'The app works out shoulder-to-waist ratio and the left/right arm gap. Changes under 0.25 in. are measuring error.',
+      'Hips / glutes: feet together, tape around the widest part of the buttocks, level with the floor. Glutes relaxed.',
+      'Thigh (mid-thigh): stand with weight on both feet, thigh relaxed. Tape halfway between the crease at the top of the thigh and the top of the kneecap. Mark the spot the first time (for example, a set number of inches above the kneecap) and use it every time. Left then right.',
+      'Calf (widest point): stand with weight on both feet, calf relaxed. Slide the tape up and down to find the widest point. Left then right.',
+      'The app works out shoulder-to-waist, waist-to-hip and calf-to-arm, plus the left/right gap for arms, thighs and calves. Changes under 0.25 in. are measuring error.',
       'Your weekly weight trend tells you more about fat loss than the tape does. Use the tape to confirm the shape is changing.'
     ] },
     { id: 'food', title: 'Nutrition', lines: [
