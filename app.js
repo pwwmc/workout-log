@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.4';
+  var VERSION = '1.2.5';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -33,6 +33,17 @@
       var as = null; for (var k = 0; k < P.SESSIONS.length; k++) if (P.SESSIONS[k].key === DB.active.key) as = P.SESSIONS[k];
       if (as && DB.active.exIdx >= as.ex.length) { DB.active.exIdx = 0; changed = true; }
     }
+    if (changed) try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* ignore */ }
+  })();
+  /* v1.2.5: sessions finished before the program start date (practice runs) no longer count toward week 1,
+     and an empty session left open on an earlier day is closed. Logged sets and sessions are kept as they are. */
+  (function tidyPosition() {
+    var changed = false, t = today();
+    if (DB.pos && DB.pos.wk === 1 && DB.pos.done.length && DB.settings.start) {
+      var keep = DB.pos.done.filter(function (k) { return DB.sessions.some(function (x) { return x.key === k && x.wk === 1 && x.date >= DB.settings.start; }); });
+      if (keep.length !== DB.pos.done.length) { DB.pos.done = keep; changed = true; }
+    }
+    if (DB.active && DB.active.date < t && !DB.sets.some(function (x) { return x.sid === DB.active.sid; })) { DB.active = null; changed = true; }
     if (changed) try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* ignore */ }
   })();
   function save() {
@@ -79,7 +90,13 @@
   function doneCount(ex, sets) { var w = sets.filter(function (s) { return !s.extra; }); return ex.uni ? w.filter(function (s) { return s.side === 'R'; }).length : w.length; }
   function phaseOf(wk) { return P.PHASES[Math.min(12, Math.max(1, wk))]; }
   function plannedDate(wk, key) { return addDays(DB.settings.start, (wk - 1) * 7 + getSession(key).day); }
-  function nextKey() { for (var i = 0; i < ORDER.length; i++) if (DB.pos.done.indexOf(ORDER[i]) < 0) return ORDER[i]; return 'LA'; }
+  /* Today shows: a session picked today, else today's calendar session if it isn't done this week, else the next one not done. */
+  function calendarKey() { var dow = new Date().getDay(); for (var i = 0; i < P.SESSIONS.length; i++) if (P.SESSIONS[i].day === dow) return P.SESSIONS[i].key; return null; }
+  function nextKey() {
+    var pk = DB.pickToday; if (pk && pk.date === today() && DB.pos.done.indexOf(pk.key) < 0) return pk.key;
+    var ck = calendarKey(); if (ck && DB.pos.done.indexOf(ck) < 0) return ck;
+    for (var i = 0; i < ORDER.length; i++) if (DB.pos.done.indexOf(ORDER[i]) < 0) return ORDER[i]; return 'LA';
+  }
   function currentKey() { if (DB.active) return DB.active.key; return UI.pick || nextKey(); }
   function lastSession() { return DB.sessions.length ? DB.sessions[DB.sessions.length - 1] : null; }
 
@@ -352,6 +369,9 @@
     if (today() < DB.settings.start && !DB.sets.length) h += '<div class="note info">The program starts ' + fmtDay(DB.settings.start) + '. You can start early if you like.</div>';
     if (DB.lighten && DB.lighten.wk === wk) h += '<div class="note info">This week runs about ' + Math.round((1 - DB.lighten.f) * 100) + '% lighter with one set fewer, after your break.</div>';
     h += breakBanner();
+    if (a && a.date < today()) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' from ' + fmtDay(a.date) + ' was never finished, so it is still showing. Finish it to count it, or discard it to see today\u2019s session.</span><div class="grid2"><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button><button class="btn ghost" style="min-height:44px" data-a="choose">Discard…</button></div></div>';
+    var ckT = calendarKey();
+    if (!a && ckT && ckT !== key && DB.pos.done.indexOf(ckT) >= 0 && DB.sessions.some(function (x) { return x.key === ckT && x.date === today(); })) h += '<div class="note info">' + esc(getSession(ckT).name) + ' is done for today. This is your next session.</div>';
     if (exportDue()) h += '<div class="note warn row" style="gap:10px"><span class="grow">Weekly backup is due.</span><button class="btn ghost" style="min-height:44px" data-a="export">Export</button></div>';
     h += dailyCard();
     var dow = new Date().getDay(), slot = dow === 5 ? 'Boxing conditioning: ' + (P.FRIDAY[Math.min(12, DB.pos.wk)] || P.CALENDAR_DAY[5]) : P.CALENDAR_DAY[dow];
@@ -935,7 +955,7 @@
     'finish-open': function () { UI.screen = 'finish'; wake(false); },
     finish: function () { finishSession(); return true; },
     choose: function () { UI.sheet = 'choose'; },
-    'choose-pick': function (v) { if (!DB.active) UI.pick = v; UI.sheet = null; },
+    'choose-pick': function (v) { if (!DB.active) { UI.pick = v; DB.pickToday = { date: today(), key: v }; save(); } UI.sheet = null; },
     discard: function () { if (!confirm('Discard the session in progress and its logged sets?')) return; var sid = DB.active.sid; DB.sets = DB.sets.filter(function (s) { return s.sid !== sid; }); DB.active = null; UI.sheet = null; save(); },
     'sheet-close': function () { UI.sheet = null; },
     'break-repeat': function (v) { DB.pos.wk = +v; DB.pos.done = []; DB.lighten = { wk: +v, f: 0.9 }; DB.breakAck = lastSession().id; save(); },
