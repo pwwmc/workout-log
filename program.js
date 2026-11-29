@@ -227,6 +227,24 @@ var PROGRAM = (function () {
       'A lift stalls for 2 sessions.',
       'Joint pain rising.'
     ] },
+    { id: 'moves', title: 'How to do the less familiar exercises', lines: [
+      'Landmine rotation (Lower A, Upper B): bar end wedged in a corner, arms straight, swing it hip to hip by turning the hips and pivoting the back foot. Watch for: bending the arms or twisting from the low back. Check with PT.',
+      'Explosive cable woodchop (Lower A, Upper B): 30 s after the rotation. Cable low, pull low to high across the body as fast as you can from the hips, 2 s back. Light. Watch for: going heavy; it is a speed drill. Check with PT.',
+      'Explosive single-arm cable press (Upper A): staggered stance, cable at chest height behind you, punch-like press straight out, 2 s back. Light. Stop if shoulder pain goes above 3. Pending PT okay.',
+      'Kettlebell swing (Upper A, Lower B): hinge, hike the bell back, snap the hips. Arms only guide; bell to chest height. Watch for: squatting it up or lifting with the arms.',
+      'Speed step-up (Lower B, Upper B): knee-height box, drive up fast through the whole foot, stand tall, step down slowly. Watch for: pushing off the back foot.',
+      'Half-kneeling landmine press (Upper A): kneel on the same-side knee as the pressing arm, press up and slightly forward, ribs down. Watch for: leaning back.',
+      'Hip thrust (Lower B): upper back on a bench, feet flat, bar padded on the hips (or a machine). Drive through the heels, 1 s squeeze, chin tucked. Watch for: arching the low back.',
+      'Single-leg standing calf raise (Lower A): ball of one foot on a step, dumbbell on the same side, rail in the other hand. 2 s pause at the bottom, full rise. Watch for: bouncing.',
+      'Kneeling cable crunch (Lower A): kneel facing a high cable, rope beside your head. Round the spine to curl ribs toward pelvis, 1 s squeeze. Watch for: hips moving or pulling with the arms.',
+      'Bench reverse crunch (Lower B): lie on a bench holding it behind your head, knees bent. Curl the hips up toward the ribs, 2 s down. Watch for: swinging the legs.',
+      'Pallof press (Lower A): side-on to a chest-high cable, press straight out, hold 2 s resisting the twist. Watch for: hips or shoulders turning toward the cable.',
+      'Half-kneeling cable chop (Upper B): kneel side-on, cable high, pull high to low across the body turning through the upper back, hips square. Check with PT.',
+      'Suitcase carry (Lower B): one heavy DB or bell, walk 30 m tall without leaning, then switch hands. Note if one side is harder.',
+      'Cable external rotation (Upper A): elbow at your side on a rolled towel, rotate the forearm out slowly, 2 s back. Light; no pain. Use your PT\u2019s version if it differs.',
+      'Scap push-up (Upper B): hands on a bench, arms straight. Let the shoulder blades pinch together, then push the bench away to spread them. Arms stay straight.',
+      'Every exercise also has its own cues: tap the exercise during a workout.'
+    ] },
     { id: 'measure', title: 'How to measure', lines: [
       'Measure once a month, first thing in the morning before eating or training, after using the bathroom. Six sites: waist, shoulders, hips, and both arms, thighs and calves. About 10 minutes.',
       'Use a flexible cloth tape (a self-locking one such as a MyoTape helps when measuring yourself). Stand relaxed and breathe normally. Read the tape to the nearest 0.25 in.',
