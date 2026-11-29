@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.0';
+  var VERSION = '1.2.1';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -19,6 +19,22 @@
     return fresh();
   }
   var DB = load();
+  /* Keep logged sets pointing at the right exercise when a session's exercise list changes (e.g. v1.2.1 swap).
+     Only the internal index (exi) is re-aimed, by the exercise's original name; logged values never change. */
+  (function remapExercises() {
+    var changed = false;
+    DB.sets.forEach(function (st) {
+      var sess = null; for (var i = 0; i < P.SESSIONS.length; i++) if (P.SESSIONS[i].key === st.key) sess = P.SESSIONS[i];
+      if (!sess || (sess.ex[st.exi] && sess.ex[st.exi].n === st.orig)) return;
+      for (var j = 0; j < sess.ex.length; j++) if (sess.ex[j].n === st.orig) { st.exi = j; changed = true; return; }
+      if (st.exi < 900) { st.exi = 900 + st.exi; changed = true; } /* exercise no longer in the plan: keep it, grouped on its own */
+    });
+    if (DB.active) {
+      var as = null; for (var k = 0; k < P.SESSIONS.length; k++) if (P.SESSIONS[k].key === DB.active.key) as = P.SESSIONS[k];
+      if (as && DB.active.exIdx >= as.ex.length) { DB.active.exIdx = 0; changed = true; }
+    }
+    if (changed) try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* ignore */ }
+  })();
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(DB)); }
     catch (e) { toast('Could not save. Phone storage may be full. Export now.'); }
