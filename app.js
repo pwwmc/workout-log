@@ -529,6 +529,7 @@
     if (b && c.hr >= b + 5) h += '<div class="note warn">5 or more above baseline. If this lasts a week with low readiness, deload early.</div>';
     h += stepper('Body weight (lb) · after the bathroom, before eating', fix1(c.bw), 'c-bw', 'c-step-bw', true);
     h += stepper('Protein so far today (g) · target ' + N.protein[0] + '–' + N.protein[1], String(Math.round(c.protein || 0)), 'c-protein', 'c-step-protein', true, 'numeric');
+    h += '<div class="stack"><label class="label" for="csteps">Steps yesterday (optional) · target ' + N.steps[0].toLocaleString('en-US') + '–' + N.steps[1].toLocaleString('en-US') + '</label><input id="csteps" class="field" type="text" inputmode="numeric" data-f="c-steps" value="' + (c.steps ? c.steps : '') + '" placeholder="From your phone\u2019s step count"></div>';
     h += '<div class="stack"><div class="label">Readiness · 1 = drained, 5 = ready to go</div>' + chipRow(nums(1, 5), 5, c.ready, 'c-ready') + '</div>';
     h += '<div class="stack"><div class="label">Soreness · 1 = none, 5 = very sore</div>' + chipRow(nums(1, 5), 5, c.sore, 'c-sore') + '</div>';
     h += '<div class="stack"><div class="label">Left shoulder on waking · 0–10</div>' + chipRow(nums(0, 10), 6, c.pain, 'c-pain', painTone, true) + '</div>';
@@ -536,7 +537,7 @@
     h += '<div class="stack"><label class="label" for="cnote">Notes (optional)</label><textarea id="cnote" data-f="c-note" placeholder="Slept badly, knee stiff, etc.">' + esc(c.note) + '</textarea></div>';
     h += '<button class="btn primary" data-a="c-save">' + (c.isEdit ? 'Update check-in' : 'Save check-in') + '</button>';
     var recent = DB.checks.slice(-5).reverse();
-    if (recent.length) h += '<h2 class="h2">Recent</h2><div class="card list">' + recent.map(function (x) { return '<div class="li small"><b>' + fmtShort(x.date) + '</b>' + (x.sleep != null ? ' · sleep ' + fix1(x.sleep) + ' h' : '') + (x.hr ? ' · HR ' + x.hr : '') + (x.bw ? ' · ' + fix1(x.bw) + ' lb' : '') + (x.protein ? ' · protein ' + Math.round(x.protein) + ' g' : '') + (x.ready ? ' · ready ' + x.ready : '') + (x.pain != null ? ' · shoulder ' + x.pain : '') + '</div>'; }).join('') + '</div>';
+    if (recent.length) h += '<h2 class="h2">Recent</h2><div class="card list">' + recent.map(function (x) { return '<div class="li small"><b>' + fmtShort(x.date) + '</b>' + (x.sleep != null ? ' · sleep ' + fix1(x.sleep) + ' h' : '') + (x.hr ? ' · HR ' + x.hr : '') + (x.bw ? ' · ' + fix1(x.bw) + ' lb' : '') + (x.protein ? ' · protein ' + Math.round(x.protein) + ' g' : '') + (x.steps ? ' · ' + Math.round(x.steps).toLocaleString('en-US') + ' steps' : '') + (x.ready ? ' · ready ' + x.ready : '') + (x.pain != null ? ' · shoulder ' + x.pain : '') + '</div>'; }).join('') + '</div>';
     return h + '</div>';
   }
 
@@ -613,6 +614,8 @@
     h += '<h2 class="h2">Daily basics</h2><div class="grid2">' +
       '<div class="stat"><span class="label">Weight change, 7-day avg</span><span class="v">' + (wt.change == null ? '–' : (wt.change > 0 ? '+' : '') + fix1(wt.change)) + '<span style="font-size:16px"> lb/wk</span></span><span class="small">Target −' + N.lossPerWeek[0] + ' to −' + N.lossPerWeek[1].toFixed(1) + (wt.change != null ? ' · ' + trendStatus(wt.change) : ' · needs 3+ weigh-ins in each of 2 weeks') + '</span></div>' +
       '<div class="stat"><span class="label">Protein, last 7 days</span><span class="v">' + (pw.avg == null ? '–' : Math.round(pw.avg)) + '<span style="font-size:16px"> g/day</span></span><span class="small">Target hit ' + pw.hit + ' of ' + pw.n + ' logged days</span></div></div>';
+    var stp = DB.checks.filter(function (c) { return c.steps > 0 && daysBetween(c.date, today()) < 7; });
+    h += '<div class="card pad small">Steps, last 7 days: <b>' + (stp.length ? Math.round(stp.reduce(function (a, c) { return a + c.steps; }, 0) / stp.length).toLocaleString('en-US') + '</b> a day (' + stp.length + ' logged)' : '–</b>') + ' · target ' + N.steps[0].toLocaleString('en-US') + '–' + N.steps[1].toLocaleString('en-US') + '. Steps burn more than the ab work does; abs show when body fat comes down.</div>';
     h += '<div class="card pad stack chart"><div class="label">Body weight, 7-day average (lb)</div>' + lineChart(bwPts, { label: 'Body weight', fmt: fix1 }) + '</div>';
     var pDates = {}; DB.checks.forEach(function (c) { if (c.protein > 0) pDates[c.date] = 1; }); DB.nutrition.forEach(function (o) { if (fullDay(o)) pDates[o.date] = 1; });
     var pPts = Object.keys(pDates).sort().map(function (d) { return { x: parseD(d).getTime(), y: proteinOn(d) }; });
@@ -852,8 +855,8 @@
       if (/Assisted/.test(s.orig) && s.ex === s.orig) n.push('Weight = assistance');
       log.push([s.date, s.wk, P.PHASES[s.wk] || '', getSession(s.key).name, s.ex, s.side, s.setNo, s.bw ? '' : s.w, s.r, s.rpe == null ? '' : s.rpe, s.pain == null ? '' : s.pain, n.join('; ')]);
     });
-    var chk = [['Date', 'Week', 'Sleep (h)', 'Readiness (1-5)', 'Soreness (1-5)', 'Resting HR (bpm)', 'Shoulder AM (0-10)', 'Body weight (lb)', 'Protein (g)', 'Notes']];
-    DB.checks.forEach(function (c) { var full = c.sleep != null; chk.push([c.date, calWeek(c.date), full ? c.sleep : '', c.ready == null ? '' : c.ready, c.sore == null ? '' : c.sore, c.hr || '', c.pain == null ? '' : c.pain, c.bw || '', c.protein || '', (full ? (c.pt ? 'PT done' : 'PT not done') : 'Protein only') + (c.note ? '; ' + c.note : '')]); });
+    var chk = [['Date', 'Week', 'Sleep (h)', 'Readiness (1-5)', 'Soreness (1-5)', 'Resting HR (bpm)', 'Shoulder AM (0-10)', 'Body weight (lb)', 'Protein (g)', 'Steps (yesterday)', 'Notes']];
+    DB.checks.forEach(function (c) { var full = c.sleep != null; chk.push([c.date, calWeek(c.date), full ? c.sleep : '', c.ready == null ? '' : c.ready, c.sore == null ? '' : c.sore, c.hr || '', c.pain == null ? '' : c.pain, c.bw || '', c.protein || '', c.steps || '', (full ? (c.pt ? 'PT done' : 'PT not done') : 'Protein only') + (c.note ? '; ' + c.note : '')]); });
     var body = [['Date', 'Week', 'Waist', 'Shoulders', 'Hips', 'Arm L', 'Arm R', 'Thigh L', 'Thigh R', 'Calf L', 'Calf R', 'Notes']];
     DB.body.forEach(function (b) { body.push([b.date, calWeek(b.date), b.waist, b.shoulders, b.hips, b.armL, b.armR, b.thighL, b.thighR, b.calfL, b.calfR, (b.chest ? 'Chest ' + b.chest + ' in. ' : '') + (b.note || '')]); }); /* chest: older records only, kept in Notes */
     var car = [['Date', 'Week', 'Type', 'Minutes', 'Distance (mi)', 'Avg HR', 'Intervals (e.g. 6x30s)', 'RPE (1-10)', 'Notes']];
@@ -965,7 +968,7 @@
     'c-pain': function (v) { UI.check.pain = UI.check.pain === +v ? null : +v; },
     'c-pt': function (v) { UI.check.pt = v === '1'; },
     'c-save': function () {
-      var c = UI.check, old = checkOn(c.date), rec = { date: c.date, sleep: c.sleep, hr: c.hr, bw: c.bw, ready: c.ready, sore: c.sore, pain: c.pain, pt: c.pt, protein: c.protein || 0, note: c.note || '' };
+      var c = UI.check, old = checkOn(c.date), rec = { date: c.date, sleep: c.sleep, hr: c.hr, bw: c.bw, ready: c.ready, sore: c.sore, pain: c.pain, pt: c.pt, protein: c.protein || 0, steps: c.steps > 0 ? Math.round(c.steps) : '', note: c.note || '' };
       if (old && old.protein > (c.protein || 0) && c._p0 == null) rec.protein = old.protein;
       DB.checks = DB.checks.filter(function (x) { return x.date !== c.date; }); DB.checks.push(rec); DB.checks.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
       save(); UI.check = null; toast('Check-in saved'); return true;

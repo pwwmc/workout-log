@@ -8,7 +8,7 @@ var PROGRAM = (function () {
   var S = function (o) { o.alts = o.alts || []; o.unit = o.unit || 'lb'; o.step = o.step || 5; o.inc = (o.inc === undefined ? o.step : o.inc); return o; };
 
   var SESSIONS = [
-    { key: 'LA', name: 'Lower A', focus: 'Heavy squat, moderate hinge', day: 0, mins: '75–85 min', lower: true, ex: [
+    { key: 'LA', name: 'Lower A', focus: 'Heavy squat, moderate hinge', day: 0, mins: '80–90 min', lower: true, ex: [
       S({ n: 'Box jump (low box)', role: 'power', p1: [3, 3, 3], p2: [4, 3, 3], rest: 75, restTxt: '60–90 s', unit: 'bw', cue: 'Low box (12–18 in). Jump up, land soft and quiet, stand tall, step down. Reset each rep. Stop the set if a jump gets slower.', alts: ['Speed step-up', 'Squat jump onto mat'] }),
       S({ n: 'Landmine rotation (rainbow)', speedTest: true, role: 'power', uni: true, care: true, pt: true, p1: [3, 4, 4], p2: [3, 4, 4], effTxt: 'Moderately heavy, RIR 2, hips drive the turn', rest: 30, restTxt: '30 s, then the woodchop', step: 5, inc: 5, startW: 10, wLabel: 'Plates on the bar (lb)', cue: 'Contrast pair, part 1. Barbell end wedged in a corner. Arms straight, rotate the bar from hip to hip by turning the hips and pivoting the back foot. Moderately heavy, about 2 reps in reserve. Left side first.', alts: ['Half-kneeling cable chop (heavier)'] }),
       S({ n: 'Explosive cable woodchop', role: 'power', uni: true, care: true, pt: true, p1: [3, 5, 5], p2: [3, 5, 5], effTxt: 'Light (30–40% of a slow chop), max-speed pull, 2 s return', rest: 90, restTxt: '90 s, then the next round', step: 2.5, inc: 0, startW: 15, cue: 'Contrast pair, part 2: start 30 s after the landmine rotation. Low to high across the body, pull as fast as you can from the hips, take 2 s to return. Light: about 30–40% of a slow chop. Left side first.', alts: ['Band woodchop, fast'] }),
@@ -16,7 +16,8 @@ var PROGRAM = (function () {
       S({ n: 'Romanian deadlift', role: 'sec', day: 'M', p1: [3, 8, 10], p2: [3, 8, 10], r1: [3, 2], r2: [2, 2], rest: 120, restTxt: '2 min', step: 5, startW: 95, cue: 'Soft knees, push hips back, bar close to legs, stop when hamstrings limit. Moderate day for the hinge.', alts: ['DB Romanian deadlift', '45-degree back extension'] }),
       S({ n: 'Bulgarian split squat', role: 'uni', day: 'H', uni: true, sideTest: true, p1: [3, 6, 8], p2: [3, 6, 8], r1: [2, 2], r2: [2, 1], rest: 90, restTxt: '75–90 s per side', step: 5, startW: 30, wLabel: 'Weight (lb, both DBs)', cue: 'Rear foot on bench, torso slightly forward, front knee over mid-foot. Left side first, match reps on the right.', alts: ['Split squat (rear foot on floor)', 'Reverse lunge'] }),
       S({ n: 'Lying leg curl', role: 'iso', p1: [3, 10, 12], p2: [3, 10, 12], r1: [2, 1], r2: [1, 1], rest: 75, restTxt: '60–90 s', step: 5, startW: 50, cue: 'Hips down, 1 s squeeze, 2–3 s lower.', alts: ['Seated leg curl'] }),
-      S({ n: 'Standing calf raise', role: 'iso', p1: [3, 10, 15], p2: [3, 10, 15], r1: [2, 1], r2: [1, 1], rest: 60, restTxt: '60 s', step: 10, startW: 90, cue: 'Full stretch with 2 s pause at bottom, full rise.', alts: ['Leg-press calf raise'] }),
+      S({ n: 'Single-leg standing calf raise', role: 'iso', uni: true, p1: [3, 10, 15], p2: [3, 10, 15], r1: [2, 1], r2: [1, 1], rest: 45, restTxt: '30–45 s per side', step: 5, startW: 20, wLabel: 'Dumbbell (lb, 0 = bodyweight)', repsLabel: 'Reps (this leg)', cue: 'Ball of one foot on a step, hold a dumbbell on the same side and a rail with the other hand. Full stretch with a 2 s pause at the bottom, full rise. Left first, match reps on the right. Shows any left/right calf gap.', alts: ['Single-leg calf raise on the leg press', 'Standing calf raise (both legs)'] }),
+      S({ n: 'Kneeling cable crunch', role: 'iso', p1: [3, 10, 15], p2: [3, 10, 15], r1: [2, 1], r2: [1, 1], rest: 60, restTxt: '60 s', step: 5, startW: 40, cue: 'Kneel facing a high cable, rope beside your head, hips still. Curl the ribs toward the pelvis by rounding the spine, 1 s squeeze, 2 s return. Arms only hold the rope. Builds the six-pack muscle; add load as you would any lift.', alts: ['Machine crunch', 'Weighted decline crunch'] }),
       S({ n: 'Pallof press', role: 'core', uni: true, p1: [3, 10, 10], p2: [3, 10, 10], rest: 45, restTxt: '45 s', step: 5, startW: 20, cue: 'Anti-rotation for boxing. Stand side-on to the cable, press out, resist the twist 2 s, return.', alts: ['Band Pallof press'] })
     ] },
     { key: 'UA', name: 'Upper A', focus: 'Heavy press and row', day: 1, mins: '75–85 min', ex: [
@@ -32,15 +33,16 @@ var PROGRAM = (function () {
       S({ n: 'Face pull', role: 'iso', p1: [2, 15, 15], p2: [2, 15, 15], r1: [3, 2], r2: [3, 2], rest: 45, restTxt: '45 s', step: 5, startW: 25, cue: 'Rope to forehead, elbows high, rotate hands back. Superset with external rotation.', alts: ['Band pull-apart'] }),
       S({ n: 'Cable external rotation', role: 'iso', uni: true, care: true, pt: true, p1: [2, 12, 15], p2: [2, 12, 15], r1: [3, 3], r2: [3, 3], rest: 45, restTxt: '45 s', step: 2.5, inc: 2.5, startW: 5, cue: 'Rotator cuff. Elbow at your side on a rolled towel, rotate the forearm out slowly, 2 s back. Light; no pain. Use your PT’s version if it differs.', alts: ['Band external rotation', 'Side-lying DB external rotation'] })
     ] },
-    { key: 'LB', name: 'Lower B', focus: 'Heavy hinge, moderate quads', day: 3, mins: '70–80 min', lower: true, ex: [
+    { key: 'LB', name: 'Lower B', focus: 'Heavy hinge, moderate quads', day: 3, mins: '75–85 min', lower: true, ex: [
       S({ n: 'Kettlebell swing', role: 'power', p1: [3, 8, 8], p2: [4, 6, 6], rest: 75, restTxt: '60–90 s', step: 5, inc: 0, startW: 35, wLabel: 'Bell (lb)', cue: 'Hinge, hike the bell back, snap the hips; arms just guide. Bell to chest height. Phase 2: heavier bell.', alts: ['Hip thrust (fast)', 'Broad jump'] }),
       S({ n: 'Speed step-up', role: 'power', uni: true, p1: [3, 4, 4], p2: [3, 4, 4], rest: 60, restTxt: '45–60 s', unit: 'bw', repsLabel: 'Reps (this leg)', cue: 'Knee-height box. Drive up fast through the whole foot, stand tall, step down under control. Left first.', alts: ['Box jump (low box)', 'Lateral bound (small)'] }),
       S({ n: 'Barbell deadlift', role: 'main', day: 'H', test: true, p1: [3, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 2], rest: 165, restTxt: '2.5–3 min', step: 10, inc: 10, startW: 135, cue: 'Bar over mid-foot, shins to bar, double-overhand grip (straps on top sets, no mixed grip), brace, push the floor away. Reset each rep. Never closer than 2 reps from failure.', alts: ['Block pull (bar on 2–4 in. plates)', 'Sumo deadlift'] }),
       S({ n: 'Single-leg leg press', role: 'uni', day: 'M', uni: true, sideTest: true, p1: [3, 10, 12], p2: [3, 10, 12], r1: [2, 2], r2: [2, 1], rest: 60, restTxt: '60 s per side', step: 10, startW: 90, cue: 'Foot mid-plate, controlled depth, no knee lockout. Left first. Moderate day for the quads.', alts: ['Step-up'] }),
+      S({ n: 'Hip thrust', role: 'sec', day: 'M', p1: [3, 8, 12], p2: [3, 8, 12], r1: [2, 2], r2: [2, 1], rest: 90, restTxt: '90 s', step: 10, startW: 95, wLabel: 'Weight (lb, bar or machine stack)', cue: 'Machine or barbell (pad on the bar). Upper back on the bench, feet flat, shins vertical at the top. Drive through the heels, ribs down, chin tucked, 1 s squeeze at lockout; don’t arch the low back. Direct glute work for the hip side of your proportions.', alts: ['Barbell glute bridge', 'Single-leg hip thrust'] }),
       S({ n: 'Leg extension', role: 'iso', day: 'M', p1: [2, 12, 15], p2: [2, 12, 15], r1: [2, 1], r2: [1, 1], rest: 60, restTxt: '60 s', step: 5, startW: 50, cue: '1 s squeeze at top, 2–3 s lower.', alts: ['Sissy squat (assisted)'] }),
-      S({ n: 'Seated leg curl', role: 'iso', p1: [3, 10, 12], p2: [3, 10, 12], r1: [2, 1], r2: [1, 1], rest: 75, restTxt: '60–90 s', step: 5, startW: 50, cue: 'Lean forward slightly for more stretch.', alts: ['Lying leg curl'] }),
+      S({ n: 'Seated leg curl', role: 'iso', p1: [2, 10, 12], p2: [2, 10, 12], r1: [2, 1], r2: [1, 1], rest: 75, restTxt: '60–90 s', step: 5, startW: 50, cue: 'Lean forward slightly for more stretch.', alts: ['Lying leg curl'] }),
       S({ n: 'Seated calf raise', role: 'iso', p1: [3, 12, 15], p2: [3, 12, 15], r1: [2, 1], r2: [1, 1], rest: 60, restTxt: '60 s', step: 10, startW: 45, cue: 'Pause at bottom, full rise.', alts: ['Standing calf raise'] }),
-      S({ n: 'Dead bug', role: 'core', p1: [3, 8, 8], p2: [3, 8, 8], rest: 45, restTxt: '45 s', unit: 'bw', repsLabel: 'Reps (each side)', cue: 'Low back pressed down, extend opposite arm and leg slowly.', alts: ['Bird dog'] }),
+      S({ n: 'Bench reverse crunch', role: 'core', p1: [3, 10, 15], p2: [3, 10, 15], effTxt: 'Controlled, stop 1–2 reps short of failure', rest: 45, restTxt: '45 s', unit: 'bw', cue: 'Lie on a flat bench, hold the bench behind your head lightly, knees bent. Curl the hips up off the bench toward the ribs, 2 s down. No swinging. When 3 x 15 is easy, use a decline bench or hold a light dumbbell between the feet. No shoulder load.', alts: ['Captain’s-chair knee raise (after PT okay)', 'Dead bug'] }),
       S({ n: 'Suitcase carry', role: 'core', uni: true, dist: true, p1: [3, 30, 30], p2: [3, 30, 30], rest: 60, restTxt: '60 s', step: 5, startW: 40, wLabel: 'DB or bell (lb)', cue: 'One heavy DB or bell, walk tall without leaning, 30 m per hand. Note if one side is harder.', alts: ['Farmer carry'] })
     ] },
     { key: 'UB', name: 'Upper B', focus: 'Moderate: lats, side delts, arms', day: 4, mins: '75–85 min', ex: [
@@ -241,6 +243,8 @@ var PROGRAM = (function () {
     { id: 'food', title: 'Nutrition', lines: [
       'This drives the smaller midsection more than the training does. Two numbers matter most: protein every day and the weekly weight trend.',
       'Protein 140–160 g a day across 4 meals (30–40 g each). Add it on Today as you eat.',
+      'Steps: 8,000–10,000 a day. Log yesterday’s count in the morning check-in. Daily movement burns more than ab work does.',
+      'Visible abs come mostly from lower body fat (roughly 10–12% for men). The cable crunch and reverse crunch build the muscle so it shows as the fat comes off; no exercise burns belly fat directly.',
       'Weight: weigh each morning after the bathroom, before eating. Judge the 7-day average, not single days. Aim to lose 0.5–1.0 lb a week.',
       'If the 7-day average hasn’t moved for 3 weeks and the waist hasn’t either, cut about 150–200 kcal a day. If you lose more than 1.5 lb a week for 2 weeks, add about 150 kcal.',
       'Calories about 1,880–2,080 a day (300–500 deficit). Carbs 150–200 g, mostly around training. Fat 60–70 g. Fiber 30 g or more. Alcohol 2 drinks a week or fewer.',
@@ -257,7 +261,7 @@ var PROGRAM = (function () {
     ] }
   ];
 
-  var NUTRITION = { kcal: [1880, 2080], protein: [140, 160], carbs: [150, 200], fat: [60, 70], fiber: 30, drinksWeek: 2, gramsPerDrink: 14, minKcal: 1000,
+  var NUTRITION = { kcal: [1880, 2080], protein: [140, 160], steps: [8000, 10000], carbs: [150, 200], fat: [60, 70], fiber: 30, drinksWeek: 2, gramsPerDrink: 14, minKcal: 1000,
     lossPerWeek: [0.5, 1.0], proteinAdd: [10, 20, 30, 40] };
 
   return { NUTRITION: NUTRITION, SESSIONS: SESSIONS, PHASES: PHASES, PHASE_LONG: PHASE_LONG, rx: rx, rirFor: rirFor, CALENDAR_DAY: CALENDAR_DAY, INTERVALS: INTERVALS, FRIDAY: FRIDAY, GUIDE: GUIDE, WEEKS: 12,
