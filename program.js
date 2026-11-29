@@ -10,7 +10,7 @@ var PROGRAM = (function () {
   var SESSIONS = [
     { key: 'LA', name: 'Lower A', focus: 'Heavy squat, moderate hinge', day: 0, mins: '75–85 min', lower: true, ex: [
       S({ n: 'Box jump (low box)', role: 'power', p1: [3, 3, 3], p2: [4, 3, 3], rest: 75, restTxt: '60–90 s', unit: 'bw', cue: 'Low box (12–18 in). Jump up, land soft and quiet, stand tall, step down. Reset each rep. Stop the set if a jump gets slower.', alts: ['Speed step-up', 'Squat jump onto mat'] }),
-      S({ n: 'Landmine rotation (rainbow)', role: 'power', uni: true, care: true, pt: true, p1: [3, 4, 4], p2: [3, 4, 4], effTxt: 'Moderately heavy, RIR 2, hips drive the turn', rest: 30, restTxt: '30 s, then the woodchop', step: 5, inc: 5, startW: 10, wLabel: 'Plates on the bar (lb)', cue: 'Contrast pair, part 1. Barbell end wedged in a corner. Arms straight, rotate the bar from hip to hip by turning the hips and pivoting the back foot. Moderately heavy, about 2 reps in reserve. Left side first.', alts: ['Half-kneeling cable chop (heavier)'] }),
+      S({ n: 'Landmine rotation (rainbow)', speedTest: true, role: 'power', uni: true, care: true, pt: true, p1: [3, 4, 4], p2: [3, 4, 4], effTxt: 'Moderately heavy, RIR 2, hips drive the turn', rest: 30, restTxt: '30 s, then the woodchop', step: 5, inc: 5, startW: 10, wLabel: 'Plates on the bar (lb)', cue: 'Contrast pair, part 1. Barbell end wedged in a corner. Arms straight, rotate the bar from hip to hip by turning the hips and pivoting the back foot. Moderately heavy, about 2 reps in reserve. Left side first.', alts: ['Half-kneeling cable chop (heavier)'] }),
       S({ n: 'Explosive cable woodchop', role: 'power', uni: true, care: true, pt: true, p1: [3, 5, 5], p2: [3, 5, 5], effTxt: 'Light (30–40% of a slow chop), max-speed pull, 2 s return', rest: 90, restTxt: '90 s, then the next round', step: 2.5, inc: 0, startW: 15, cue: 'Contrast pair, part 2: start 30 s after the landmine rotation. Low to high across the body, pull as fast as you can from the hips, take 2 s to return. Light: about 30–40% of a slow chop. Left side first.', alts: ['Band woodchop, fast'] }),
       S({ n: 'Hack squat', role: 'main', day: 'H', test: true, p1: [4, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 1], rest: 165, restTxt: '2.5–3 min', step: 5, inc: 10, startW: 90, wLabel: 'Plates (lb, not counting the sled)', cue: 'Shoulders under the pads, hands on the handles, feet shoulder-width mid-platform. Sit deep under control, drive through mid-foot, don’t lock the knees.', alts: ['Belt squat', 'Leg press', 'Goblet squat'] }),
       S({ n: 'Romanian deadlift', role: 'sec', day: 'M', p1: [3, 8, 10], p2: [3, 8, 10], r1: [3, 2], r2: [2, 2], rest: 120, restTxt: '2 min', step: 5, startW: 95, cue: 'Soft knees, push hips back, bar close to legs, stop when hamstrings limit. Moderate day for the hinge.', alts: ['DB Romanian deadlift', '45-degree back extension'] }),
@@ -20,7 +20,7 @@ var PROGRAM = (function () {
       S({ n: 'Pallof press', role: 'core', uni: true, p1: [3, 10, 10], p2: [3, 10, 10], rest: 45, restTxt: '45 s', step: 5, startW: 20, cue: 'Anti-rotation for boxing. Stand side-on to the cable, press out, resist the twist 2 s, return.', alts: ['Band Pallof press'] })
     ] },
     { key: 'UA', name: 'Upper A', focus: 'Heavy press and row', day: 1, mins: '75–85 min', ex: [
-      S({ n: 'Med-ball chest pass', role: 'power', care: true, pt: true, p1: [3, 5, 5], p2: [4, 4, 4], rest: 60, restTxt: '45–60 s', unit: 'kg', step: 1, inc: 0, startW: 3, wLabel: 'Ball (kg)', cue: '3–4 kg. Throw hard to the wall from the chest, catch soft. Only if shoulder pain is 0–3.', alts: ['Explosive cable woodchop'] }),
+      S({ n: 'Explosive single-arm cable press', role: 'power', uni: true, care: true, pt: true, p1: [3, 5, 5], p2: [4, 4, 4], effTxt: 'Light (30–40% of a slow press), max-speed press, 2 s return', rest: 60, restTxt: '45–60 s', step: 2.5, inc: 0, startW: 15, cue: 'Pending PT okay. Staggered stance, cable at chest height behind you. Punch-like press straight out as fast as you can, from the legs and hips through the arm; take 2 s to return. Light: about 30–40% of a slow press. Stop if shoulder pain goes above 3. Left first.', alts: ['Single-arm cable press (controlled)'] }),
       S({ n: 'Kettlebell swing', role: 'power', p1: [2, 8, 8], p2: [3, 6, 6], rest: 60, restTxt: '60 s', step: 5, inc: 0, startW: 35, wLabel: 'Bell (lb)', cue: 'Hinge, hike the bell back, snap the hips; arms just guide. Bell to chest height, no higher.', alts: ['Hip thrust (fast)', 'Broad jump'] }),
       S({ n: 'Neutral-grip DB bench press', role: 'main', day: 'H', test: true, care: true, p1: [4, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 2], rest: 150, restTxt: '2–3 min', step: 10, startW: 60, wLabel: 'Weight (lb, both DBs)', cue: 'Palms facing, elbows ~45°, stop 1–2 in. above chest, shoulder blades back. Care lift: never closer than 2 reps from failure.', alts: ['Hammer Strength chest press', 'Floor press'] }),
       S({ n: 'Chest-supported row', role: 'main', day: 'H', test: true, p1: [4, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 1], rest: 120, restTxt: '2 min', step: 5, startW: 70, cue: 'Chest on pad, pull elbows to hips, pause, full stretch.', alts: ['Hammer Strength row', 'Seated cable row'] }),
@@ -103,6 +103,7 @@ var PROGRAM = (function () {
       r.prog = false; r.deload = true;
       if (ex.sideTest) r.note = 'Single-side retest: same load both sides, reps to 1 in reserve, left first. Log it as an extra set.';
     }
+    if (ex.speedTest && (wk === 2 || wk === 7 || wk === 12)) r.note = 'Speed test (replaces the med-ball throw): same plates as last test, 10 arcs (5 each way) as fast as you can with full range. Time it on your phone, best of 2, and record it in the workbook Tests tab.';
     if (!r.eff && ex.effTxt && !(wk <= 2 || wk === 7 || wk === 12)) r.eff = ex.effTxt;
     if (!r.eff) r.eff = r.rir ? rirTxt(r.sets, r.rir) : (ex.role === 'power' ? 'Max speed, stop if reps slow' : 'Controlled');
     return r;
@@ -177,12 +178,12 @@ var PROGRAM = (function () {
       'Done first, right after the warm-up, because power fades fastest with age and needs fresh legs.',
       'Every rep fast and crisp. Stop the set if a rep slows down; these are never grinders.',
       'Box jump: low box only (12–18 in.), step down. Speed step-up: knee-height box, drive up fast.',
-      'Kettlebell swing: hip snap, bell to chest height. Med-ball chest pass: 3–4 kg.',
+      'Kettlebell swing: hip snap, bell to chest height. Explosive single-arm cable press (Upper A): light, punch-fast, pending PT okay.',
       'Rotation contrast pair (Lower A, Upper B): landmine rotation, moderately heavy, then 30 s later a light explosive cable woodchop at full speed. Rest 90 s between rounds.',
       'These drills are marked Check with PT. Skip any that push left-shoulder pain above 3.'
     ] },
     { id: 'boxing', title: 'Boxing prep (check with your PT)', lines: [
-      'Show your PT the items tagged CHECK WITH PT before week 1: cable external rotation, scap push-up, med-ball chest pass, landmine rotation, explosive woodchop and cable chop.',
+      'Show your PT the items tagged CHECK WITH PT before week 1: cable external rotation, scap push-up, explosive cable press, landmine rotation, explosive woodchop and cable chop.',
       'Shoulder durability: cable external rotation (Upper A) and scap push-ups (Upper B), light and pain-free. Use your PT’s versions if they differ.',
       'Rotational core: landmine rotation, explosive cable woodchop, Pallof press and cable chop. Rotate from the hips and upper back, not the low back.',
       'Footwork (Fridays, 10–12 min): boxer’s stance, step-drag forward and back, lateral shuffles, pivots, and in-and-out steps on a line. Light on the feet; stay low-impact for the first 6 weeks.',
@@ -248,7 +249,7 @@ var PROGRAM = (function () {
       'Waist down 1–2 in.; shoulder-to-waist ratio up 0.03–0.06.',
       'Left/right arm gap and single-side lift gaps under 10%.',
       'Main lifts back to about 90–100% of 2025 bests (hack squat sets a new baseline).',
-      'Broad jump and med-ball throw up 5–10%.',
+      'Broad jump up and landmine rotation speed test faster by 5–10%.',
       'Shoulder pain 3/10 or lower.'
     ] }
   ];
