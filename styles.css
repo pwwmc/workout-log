@@ -134,3 +134,6 @@ textarea { min-height: 84px; resize: none; }
 .iconbtn { width: 48px; height: 48px; border-radius: 12px; border: none; background: transparent; display: flex; align-items: center; justify-content: center; color: var(--muted); }
 .sheet { position: absolute; inset: 0; background: rgba(23,25,28,.45); display: flex; align-items: flex-end; z-index: 20; }
 .sheet > div { background: var(--ground); width: 100%; border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; max-height: 85%; overflow-y: auto; }
+
+.toc { margin: 0; padding-left: 24px; font-size: 17px; }
+.toc li { padding: 0; }

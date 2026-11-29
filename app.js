@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.2';
+  var VERSION = '1.2.3';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -42,7 +42,7 @@
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(function (ok) { UI.persisted = ok; });
 
   /* ---------- UI state (not saved) ---------- */
-  var UI = { tab: 'today', screen: null, pick: null, sheet: null, swapOpen: false, extra: false, guideOpen: 'use', toast: '', detail: null,
+  var UI = { tab: 'today', screen: null, pick: null, sheet: null, swapOpen: false, extra: false, guideOpen: '', toast: '', detail: null,
     check: null, body: null, cardio: null, persisted: false, installEvt: null, updateReady: null };
 
   /* ---------- helpers ---------- */
@@ -703,11 +703,14 @@
   }
 
   function renderGuide() {
-    var h = '<div class="scroll" style="gap:12px"><div class="stack" style="gap:4px"><div class="kicker">Week ' + Math.min(12, DB.pos.wk) + ' of 12 · ' + esc(P.PHASE_LONG[Math.min(12, DB.pos.wk)]) + '</div><h1 class="h1">Guide</h1><div class="sub">Quick reference. Tap a topic to open it.</div></div>';
+    var h = '<div class="scroll" style="gap:12px"><div class="stack" style="gap:4px"><div class="kicker">Week ' + Math.min(12, DB.pos.wk) + ' of 12 · ' + esc(P.PHASE_LONG[Math.min(12, DB.pos.wk)]) + '</div><h1 class="h1">Guide</h1><div class="sub">Quick reference. Tap a topic below, or a contents link to jump to it.</div></div>';
+    h += '<nav class="card pad stack" id="g-toc" style="gap:2px;scroll-margin-top:12px" aria-label="Guide contents"><div class="label">Contents</div><ol class="toc">' + P.GUIDE.map(function (g) {
+      return '<li><button class="btn link" style="padding:0;min-height:40px;text-align:left" data-a="guide-go" data-v="' + g.id + '">' + esc(g.title) + '</button></li>';
+    }).join('') + '</ol></nav>';
     h += P.GUIDE.map(function (g) {
       var open = UI.guideOpen === g.id;
-      return '<div class="card" style="overflow:hidden"><button class="acc' + (open ? ' open' : '') + '" data-a="guide" data-v="' + g.id + '" aria-expanded="' + open + '"><span class="t">' + esc(g.title) + '</span>' + IC.down + '</button>' +
-        (open ? '<ul class="accbody">' + g.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+      return '<div class="card" id="g-' + g.id + '" style="overflow:hidden;scroll-margin-top:12px"><button class="acc' + (open ? ' open' : '') + '" data-a="guide" data-v="' + g.id + '" aria-expanded="' + open + '"><span class="t">' + esc(g.title) + '</span>' + IC.down + '</button>' +
+        (open ? '<ul class="accbody">' + g.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><button class="btn link" style="padding:0 16px 12px;min-height:40px" data-a="guide-top">Back to contents</button>' : '') + '</div>';
     }).join('');
     h += '<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="' + P.GUIDE_URL + '" target="_blank" rel="noopener">Open the full program guide</a>';
     return h + '</div>';
@@ -781,6 +784,7 @@
     var sc2 = root.querySelector('.scroll');
     if (sc2 && render.key === key) sc2.scrollTop = y;
     render.key = key;
+    if (UI.guideScroll) { var gEl = document.getElementById('g-' + UI.guideScroll); UI.guideScroll = null; if (gEl) gEl.scrollIntoView({ block: 'start' }); }
   }
 
   /* ---------- nutrition (Cronometer daily-summary CSV) ---------- */
@@ -945,6 +949,8 @@
     toggle: function (v) { DB.settings[v] = !DB.settings[v]; save(); },
     reset: function () { if (!confirm('Erase all workout data on this phone? Export first if you want a copy.')) return; if (!confirm('This cannot be undone. Erase everything?')) return; DB = fresh(); save(); UI.screen = null; UI.tab = 'today'; },
     guide: function (v) { UI.guideOpen = UI.guideOpen === v ? '' : v; },
+    'guide-go': function (v) { UI.guideOpen = v; UI.guideScroll = v; },
+    'guide-top': function () { UI.guideScroll = 'toc'; },
     'how-measure': function () { UI.guideOpen = 'measure'; UI.tab = 'guide'; UI.screen = null; },
     detail: function (v) { UI.detail = v; UI.screen = 'detail'; },
     'del-set': function (v) { if (!confirm('Delete this set?')) return; DB.sets = DB.sets.filter(function (s) { return s.id !== v; }); save(); },
