@@ -160,6 +160,38 @@ var PROGRAM = (function () {
       'Every lifting day starts with the warm-up, then the power drills, while you are fresh.',
       'Every day: PT exercises first, plus 5–10 min mobility. Upper days stay 72 hours apart (Mon and Thu) for the left shoulder.'
     ] },
+    { id: 'warm', title: 'Warm-up (8–10 min)', lines: [
+      'Bike 5 min.',
+      'Band pull-aparts 2 × 15; band external rotation 2 × 12 each (or PT version); wall slides 1 × 10.',
+      'Lower days add bodyweight squats, glute bridges, leg swings.',
+      'Then the power drills, then 2–3 ramp-up sets before the first main lift.'
+    ] },
+    { id: 'power', title: 'Power drills', lines: [
+      'Done first, right after the warm-up, because power fades fastest with age and needs fresh legs.',
+      'Every rep fast and crisp. Stop the set if a rep slows down; these are never grinders.',
+      'Box jump: low box only (12–18 in.), step down. Speed step-up: knee-height box, drive up fast.',
+      'Kettlebell swing: hip snap, bell to chest height. Explosive single-arm cable press (Upper A): light, punch-fast, pending PT okay.',
+      'Rotation contrast pair (Lower A, Upper B): landmine rotation, moderately heavy, then 30 s later a light explosive cable woodchop at full speed. Rest 90 s between rounds.',
+      'These drills are marked Check with PT. Skip any that push left-shoulder pain above 3.'
+    ] },
+    { id: 'moves', title: 'How to do the less familiar exercises', lines: [
+      'Bench reverse crunch (Lower B): lie on a bench holding it behind your head, knees bent. Curl the hips up toward the ribs, 2 s down. Watch for: swinging the legs.',
+      'Cable external rotation (Upper A): elbow at your side on a rolled towel, rotate the forearm out slowly, 2 s back. Light; no pain. Use your PT\u2019s version if it differs.',
+      'Explosive cable woodchop (Lower A, Upper B): 30 s after the rotation. Cable low, pull low to high across the body as fast as you can from the hips, 2 s back. Light. Watch for: going heavy; it is a speed drill. Check with PT.',
+      'Explosive single-arm cable press (Upper A): staggered stance, cable at chest height behind you, punch-like press straight out, 2 s back. Light. Stop if shoulder pain goes above 3. Pending PT okay.',
+      'Half-kneeling cable chop (Upper B): kneel side-on, cable high, pull high to low across the body turning through the upper back, hips square. Check with PT.',
+      'Half-kneeling landmine press (Upper A): kneel on the same-side knee as the pressing arm, press up and slightly forward, ribs down. Watch for: leaning back.',
+      'Hip thrust (Lower B): upper back on a bench, feet flat, bar padded on the hips (or a machine). Drive through the heels, 1 s squeeze, chin tucked. Watch for: arching the low back.',
+      'Kettlebell swing (Upper A, Lower B): hinge, hike the bell back, snap the hips. Arms only guide; bell to chest height. Watch for: squatting it up or lifting with the arms.',
+      'Kneeling cable crunch (Lower A): kneel facing a high cable, rope beside your head. Round the spine to curl ribs toward pelvis, 1 s squeeze. Watch for: hips moving or pulling with the arms.',
+      'Landmine rotation (Lower A, Upper B): bar end wedged in a corner, arms straight, swing it hip to hip by turning the hips and pivoting the back foot. Watch for: bending the arms or twisting from the low back. Check with PT.',
+      'Pallof press (Lower A): side-on to a chest-high cable, press straight out, hold 2 s resisting the twist. Watch for: hips or shoulders turning toward the cable.',
+      'Scap push-up (Upper B): hands on a bench, arms straight. Let the shoulder blades pinch together, then push the bench away to spread them. Arms stay straight.',
+      'Single-leg standing calf raise (Lower A): ball of one foot on a step, dumbbell on the same side, rail in the other hand. 2 s pause at the bottom, full rise. Watch for: bouncing.',
+      'Speed step-up (Lower B, Upper B): knee-height box, drive up fast through the whole foot, stand tall, step down slowly. Watch for: pushing off the back foot.',
+      'Suitcase carry (Lower B): one heavy DB or bell, walk 30 m tall without leaning, then switch hands. Note if one side is harder.',
+      'Every exercise also has its own cues: tap the exercise during a workout.'
+    ] },
     { id: 'prog', title: 'When to add weight (autoregulation)', lines: [
       'Double progression: when you hit the top of the rep range on every set at the target RIR, the app suggests more weight next time.',
       'RIR means reps in reserve: how many more good reps you could have done. RIR 2 = you could have done 2 more. Most sets stop 1–3 reps short of failure.',
@@ -176,30 +208,19 @@ var PROGRAM = (function () {
       'Change one thing at a time, weight or reps, on working sets only.',
       'In re-entry and deload weeks, keep at least the stated reps in reserve even when it feels easy.'
     ] },
-    { id: 'power', title: 'Power drills', lines: [
-      'Done first, right after the warm-up, because power fades fastest with age and needs fresh legs.',
-      'Every rep fast and crisp. Stop the set if a rep slows down; these are never grinders.',
-      'Box jump: low box only (12–18 in.), step down. Speed step-up: knee-height box, drive up fast.',
-      'Kettlebell swing: hip snap, bell to chest height. Explosive single-arm cable press (Upper A): light, punch-fast, pending PT okay.',
-      'Rotation contrast pair (Lower A, Upper B): landmine rotation, moderately heavy, then 30 s later a light explosive cable woodchop at full speed. Rest 90 s between rounds.',
-      'These drills are marked Check with PT. Skip any that push left-shoulder pain above 3.'
+    { id: 'pain', title: 'Shoulder pain rule (0–10)', lines: [
+      'Rate it during the lift and again the next morning.',
+      '0–3: carry on.',
+      '4–5: hold the load, cut sets by a third, or use the alternative exercise.',
+      '6 or more, or sharp or night pain: stop the movement and tell your PT.',
+      'Avoid until PT clears: back squat, behind-the-neck work, upright rows, dips, deep-stretch flyes, barbell overhead press, front raises, wide-grip barbell bench, bag work.'
     ] },
-    { id: 'boxing', title: 'Boxing prep (check with your PT)', lines: [
-      'Show your PT the items tagged CHECK WITH PT before week 1: cable external rotation, scap push-up, explosive cable press, landmine rotation, explosive woodchop and cable chop.',
-      'Shoulder durability: cable external rotation (Upper A) and scap push-ups (Upper B), light and pain-free. Use your PT’s versions if they differ.',
-      'Rotational core: landmine rotation, explosive cable woodchop, Pallof press and cable chop. Rotate from the hips and upper back, not the low back.',
-      'Footwork (Fridays, 10–12 min): boxer’s stance, step-drag forward and back, lateral shuffles, pivots, and in-and-out steps on a line. Light on the feet; stay low-impact for the first 6 weeks.',
-      'Conditioning intervals (Fridays from week 3): 30 s hard, 90 s easy on bike, elliptical or rower. Later in the year these can move to bag rounds.',
-      'No shadowboxing with snapping punches or bag work until your PT clears the shoulder.'
-    ] },
-    { id: 'zone2', title: 'Zone 2 cardio', lines: [
-      'Zone 2 is a steady, purposeful pace where you can still talk in full sentences but would rather not sing.',
-      'As a guide at 60, about 100–120 bpm. The talk test wins if your heart rate and the guide disagree, or if you take medication that affects heart rate.',
-      'Tuesday 40–45 min, Friday 15–30 min after footwork, Saturday optional 30–45 min. Weeks 1–2 can start at 30–35 min.',
-      'Brisk walking, incline treadmill, easy bike, elliptical or stair machine all count. Log it under Log cardio and pick the machine you used.',
-      'Elliptical, zone 2: set the resistance so you hold 100–120 bpm (or the talk test) at a steady 120–140 strides a minute. Stand tall, weight through the whole foot. Until your PT clears the left shoulder, hold the fixed center handles lightly or let the moving arms just guide you; don’t push and pull hard with the arms. Low impact, kind to the knees.',
-      'Stair machine, zone 2: a slow, steady level where you can still talk (often level 3–6 to start). Whole foot on each step, stand tall, fingertips on the rails only; leaning on them cuts the effort and loads the shoulder and wrists. Harder than it looks: start at 10–15 min and build. It loads the knees more than walking; if they ache, switch to the elliptical.',
-      'Intervals (Fridays from week 3): the elliptical works well. Raise the resistance 2–4 levels and drive the pace for 30 s (8 of 10 effort), then 90 s easy at the base level. Light hands on the handles as above. The stair machine is zone 2 only: it changes speed too slowly for 30 s intervals.'
+    { id: 'deload', title: 'When to back off early', lines: [
+      'Deload early if two or more of these last a week:',
+      'Resting heart rate 5+ above baseline.',
+      'Readiness 2 or lower out of 5.',
+      'A lift stalls for 2 sessions.',
+      'Joint pain rising.'
     ] },
     { id: 'travel', title: 'Missed weeks and swaps', lines: [
       'The app tracks your next session, not the calendar. Missed days never skip you ahead.',
@@ -210,43 +231,33 @@ var PROGRAM = (function () {
       'A swap is logged under its own name, with its own history and loads, so the original lift keeps its progress.',
       'Keep the main lifts the same in the 2 weeks before a retest so the results compare.'
     ] },
-    { id: 'pain', title: 'Shoulder pain rule (0–10)', lines: [
-      'Rate it during the lift and again the next morning.',
-      '0–3: carry on.',
-      '4–5: hold the load, cut sets by a third, or use the alternative exercise.',
-      '6 or more, or sharp or night pain: stop the movement and tell your PT.',
-      'Avoid until PT clears: back squat, behind-the-neck work, upright rows, dips, deep-stretch flyes, barbell overhead press, front raises, wide-grip barbell bench, bag work.'
+    { id: 'zone2', title: 'Zone 2 cardio', lines: [
+      'Zone 2 is a steady, purposeful pace where you can still talk in full sentences but would rather not sing.',
+      'As a guide at 60, about 100–120 bpm. The talk test wins if your heart rate and the guide disagree, or if you take medication that affects heart rate.',
+      'Tuesday 40–45 min, Friday 15–30 min after footwork, Saturday optional 30–45 min. Weeks 1–2 can start at 30–35 min.',
+      'Brisk walking, incline treadmill, easy bike, elliptical or stair machine all count. Log it under Log cardio and pick the machine you used.',
+      'Elliptical, zone 2: set the resistance so you hold 100–120 bpm (or the talk test) at a steady 120–140 strides a minute. Stand tall, weight through the whole foot. Until your PT clears the left shoulder, hold the fixed center handles lightly or let the moving arms just guide you; don’t push and pull hard with the arms. Low impact, kind to the knees.',
+      'Stair machine, zone 2: a slow, steady level where you can still talk (often level 3–6 to start). Whole foot on each step, stand tall, fingertips on the rails only; leaning on them cuts the effort and loads the shoulder and wrists. Harder than it looks: start at 10–15 min and build. It loads the knees more than walking; if they ache, switch to the elliptical.',
+      'Intervals (Fridays from week 3): the elliptical works well. Raise the resistance 2–4 levels and drive the pace for 30 s (8 of 10 effort), then 90 s easy at the base level. Light hands on the handles as above. The stair machine is zone 2 only: it changes speed too slowly for 30 s intervals.'
     ] },
-    { id: 'warm', title: 'Warm-up (8–10 min)', lines: [
-      'Bike 5 min.',
-      'Band pull-aparts 2 × 15; band external rotation 2 × 12 each (or PT version); wall slides 1 × 10.',
-      'Lower days add bodyweight squats, glute bridges, leg swings.',
-      'Then the power drills, then 2–3 ramp-up sets before the first main lift.'
+    { id: 'boxing', title: 'Boxing prep (check with your PT)', lines: [
+      'Show your PT the items tagged CHECK WITH PT before week 1: cable external rotation, scap push-up, explosive cable press, landmine rotation, explosive woodchop and cable chop.',
+      'Shoulder durability: cable external rotation (Upper A) and scap push-ups (Upper B), light and pain-free. Use your PT’s versions if they differ.',
+      'Rotational core: landmine rotation, explosive cable woodchop, Pallof press and cable chop. Rotate from the hips and upper back, not the low back.',
+      'Footwork (Fridays, 10–12 min): boxer’s stance, step-drag forward and back, lateral shuffles, pivots, and in-and-out steps on a line. Light on the feet; stay low-impact for the first 6 weeks.',
+      'Conditioning intervals (Fridays from week 3): 30 s hard, 90 s easy on bike, elliptical or rower. Later in the year these can move to bag rounds.',
+      'No shadowboxing with snapping punches or bag work until your PT clears the shoulder.'
     ] },
-    { id: 'deload', title: 'When to back off early', lines: [
-      'Deload early if two or more of these last a week:',
-      'Resting heart rate 5+ above baseline.',
-      'Readiness 2 or lower out of 5.',
-      'A lift stalls for 2 sessions.',
-      'Joint pain rising.'
-    ] },
-    { id: 'moves', title: 'How to do the less familiar exercises', lines: [
-      'Landmine rotation (Lower A, Upper B): bar end wedged in a corner, arms straight, swing it hip to hip by turning the hips and pivoting the back foot. Watch for: bending the arms or twisting from the low back. Check with PT.',
-      'Explosive cable woodchop (Lower A, Upper B): 30 s after the rotation. Cable low, pull low to high across the body as fast as you can from the hips, 2 s back. Light. Watch for: going heavy; it is a speed drill. Check with PT.',
-      'Explosive single-arm cable press (Upper A): staggered stance, cable at chest height behind you, punch-like press straight out, 2 s back. Light. Stop if shoulder pain goes above 3. Pending PT okay.',
-      'Kettlebell swing (Upper A, Lower B): hinge, hike the bell back, snap the hips. Arms only guide; bell to chest height. Watch for: squatting it up or lifting with the arms.',
-      'Speed step-up (Lower B, Upper B): knee-height box, drive up fast through the whole foot, stand tall, step down slowly. Watch for: pushing off the back foot.',
-      'Half-kneeling landmine press (Upper A): kneel on the same-side knee as the pressing arm, press up and slightly forward, ribs down. Watch for: leaning back.',
-      'Hip thrust (Lower B): upper back on a bench, feet flat, bar padded on the hips (or a machine). Drive through the heels, 1 s squeeze, chin tucked. Watch for: arching the low back.',
-      'Single-leg standing calf raise (Lower A): ball of one foot on a step, dumbbell on the same side, rail in the other hand. 2 s pause at the bottom, full rise. Watch for: bouncing.',
-      'Kneeling cable crunch (Lower A): kneel facing a high cable, rope beside your head. Round the spine to curl ribs toward pelvis, 1 s squeeze. Watch for: hips moving or pulling with the arms.',
-      'Bench reverse crunch (Lower B): lie on a bench holding it behind your head, knees bent. Curl the hips up toward the ribs, 2 s down. Watch for: swinging the legs.',
-      'Pallof press (Lower A): side-on to a chest-high cable, press straight out, hold 2 s resisting the twist. Watch for: hips or shoulders turning toward the cable.',
-      'Half-kneeling cable chop (Upper B): kneel side-on, cable high, pull high to low across the body turning through the upper back, hips square. Check with PT.',
-      'Suitcase carry (Lower B): one heavy DB or bell, walk 30 m tall without leaning, then switch hands. Note if one side is harder.',
-      'Cable external rotation (Upper A): elbow at your side on a rolled towel, rotate the forearm out slowly, 2 s back. Light; no pain. Use your PT\u2019s version if it differs.',
-      'Scap push-up (Upper B): hands on a bench, arms straight. Let the shoulder blades pinch together, then push the bench away to spread them. Arms stay straight.',
-      'Every exercise also has its own cues: tap the exercise during a workout.'
+    { id: 'food', title: 'Nutrition', lines: [
+      'This drives the smaller midsection more than the training does. Two numbers matter most: protein every day and the weekly weight trend.',
+      'Protein 140–160 g a day across 4 meals (30–40 g each). Add it on Today as you eat.',
+      'Steps: 8,000–10,000 a day. Log yesterday’s count in the morning check-in. Daily movement burns more than ab work does.',
+      'Visible abs come mostly from lower body fat (roughly 10–12% for men). The cable crunch and reverse crunch build the muscle so it shows as the fat comes off; no exercise burns belly fat directly.',
+      'Weight: weigh each morning after the bathroom, before eating. Judge the 7-day average, not single days. Aim to lose 0.5–1.0 lb a week.',
+      'If the 7-day average hasn’t moved for 3 weeks and the waist hasn’t either, cut about 150–200 kcal a day. If you lose more than 1.5 lb a week for 2 weeks, add about 150 kcal.',
+      'Calories about 1,880–2,080 a day (300–500 deficit). Carbs 150–200 g, mostly around training. Fat 60–70 g. Fiber 30 g or more. Alcohol 2 drinks a week or fewer.',
+      'Optional: each Saturday, import the Cronometer Daily Nutrition file (Settings). Cronometer protein fills in days you didn’t add protein here.',
+      'Days under 1,000 kcal in Cronometer count as not fully logged and are left out of its averages.'
     ] },
     { id: 'measure', title: 'How to measure', lines: [
       'Measure once a month, first thing in the morning before eating or training, after using the bathroom. Six sites: waist, shoulders, hips, and both arms, thighs and calves. About 10 minutes.',
@@ -261,17 +272,6 @@ var PROGRAM = (function () {
       'The app works out shoulder-to-waist, waist-to-hip and calf-to-arm, plus the left/right gap for arms, thighs and calves. Changes under 0.25 in. are measuring error.',
       'Your weekly weight trend tells you more about fat loss than the tape does. Use the tape to confirm the shape is changing.'
     ] },
-    { id: 'food', title: 'Nutrition', lines: [
-      'This drives the smaller midsection more than the training does. Two numbers matter most: protein every day and the weekly weight trend.',
-      'Protein 140–160 g a day across 4 meals (30–40 g each). Add it on Today as you eat.',
-      'Steps: 8,000–10,000 a day. Log yesterday’s count in the morning check-in. Daily movement burns more than ab work does.',
-      'Visible abs come mostly from lower body fat (roughly 10–12% for men). The cable crunch and reverse crunch build the muscle so it shows as the fat comes off; no exercise burns belly fat directly.',
-      'Weight: weigh each morning after the bathroom, before eating. Judge the 7-day average, not single days. Aim to lose 0.5–1.0 lb a week.',
-      'If the 7-day average hasn’t moved for 3 weeks and the waist hasn’t either, cut about 150–200 kcal a day. If you lose more than 1.5 lb a week for 2 weeks, add about 150 kcal.',
-      'Calories about 1,880–2,080 a day (300–500 deficit). Carbs 150–200 g, mostly around training. Fat 60–70 g. Fiber 30 g or more. Alcohol 2 drinks a week or fewer.',
-      'Optional: each Saturday, import the Cronometer Daily Nutrition file (Settings). Cronometer protein fills in days you didn’t add protein here.',
-      'Days under 1,000 kcal in Cronometer count as not fully logged and are left out of its averages.'
-    ] },
     { id: 'goals', title: 'Week-12 targets', lines: [
       'Body weight down about 6–10 lb on the 7-day average, with protein at target on 6 of 7 days.',
       'Waist down 1–2 in.; shoulder-to-waist ratio up 0.03–0.06.',
@@ -280,6 +280,7 @@ var PROGRAM = (function () {
       'Broad jump up and landmine rotation speed test faster by 5–10%.',
       'Shoulder pain 3/10 or lower.'
     ] }
+
   ];
 
   var NUTRITION = { kcal: [1880, 2080], protein: [140, 160], steps: [8000, 10000], carbs: [150, 200], fat: [60, 70], fiber: 30, drinksWeek: 2, gramsPerDrink: 14, minKcal: 1000,
