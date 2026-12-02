@@ -9,24 +9,24 @@ var PROGRAM = (function () {
 
   var SESSIONS = [
     { key: 'LA', name: 'Lower A', focus: 'Heavy squat, moderate hinge', day: 0, mins: '80–90 min', lower: true, ex: [
-      S({ n: 'Box jump (low box)', role: 'power', p1: [3, 3, 3], p2: [4, 3, 3], rest: 75, restTxt: '60–90 s', unit: 'bw', cue: 'Low box (12–18 in). Jump up, land soft and quiet, stand tall, step down. Reset each rep. Stop the set if a jump gets slower.', alts: ['Speed step-up', 'Squat jump onto mat'] }),
-      S({ n: 'Landmine rotation (rainbow)', speedTest: true, role: 'power', uni: true, care: true, pt: true, p1: [3, 4, 4], p2: [3, 4, 4], effTxt: 'Moderately heavy, RIR 2, hips drive the turn', rest: 30, restTxt: '30 s, then the woodchop', step: 5, inc: 5, startW: 10, wLabel: 'Plates on the bar (lb)', cue: 'Contrast pair, part 1. Barbell end wedged in a corner. Arms straight, rotate the bar from hip to hip by turning the hips and pivoting the back foot. Moderately heavy, about 2 reps in reserve. Left side first.', alts: ['Half-kneeling cable chop (heavier)'] }),
-      S({ n: 'Explosive cable woodchop', role: 'power', uni: true, care: true, pt: true, p1: [3, 5, 5], p2: [3, 5, 5], effTxt: 'Light (30–40% of a slow chop), max-speed pull, 2 s return', rest: 90, restTxt: '90 s, then the next round', step: 2.5, inc: 0, startW: 15, cue: 'Contrast pair, part 2: start 30 s after the landmine rotation. Low to high across the body, pull as fast as you can from the hips, take 2 s to return. Light: about 30–40% of a slow chop. Left side first.', alts: ['Band woodchop, fast'] }),
-      S({ n: 'Hack squat', role: 'main', day: 'H', test: true, p1: [4, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 1], rest: 165, restTxt: '2.5–3 min', step: 5, inc: 10, startW: 90, wLabel: 'Plates (lb, not counting the sled)', cue: 'Shoulders under the pads, hands on the handles, feet shoulder-width mid-platform. Sit deep under control, drive through mid-foot, don’t lock the knees.', alts: ['Belt squat', 'Leg press', 'Goblet squat'] }),
-      S({ n: 'Romanian deadlift', role: 'sec', day: 'M', p1: [3, 8, 10], p2: [3, 8, 10], r1: [3, 2], r2: [2, 2], rest: 120, restTxt: '2 min', step: 5, startW: 95, cue: 'Soft knees, push hips back, bar close to legs, stop when hamstrings limit. Moderate day for the hinge.', alts: ['DB Romanian deadlift', '45-degree back extension'] }),
-      S({ n: 'Bulgarian split squat', role: 'uni', day: 'H', uni: true, sideTest: true, p1: [3, 6, 8], p2: [3, 6, 8], r1: [2, 2], r2: [2, 1], rest: 90, restTxt: '75–90 s per side', step: 5, startW: 30, wLabel: 'Weight (lb, both DBs)', cue: 'Rear foot on bench, torso slightly forward, front knee over mid-foot. Left side first, match reps on the right.', alts: ['Split squat (rear foot on floor)', 'Reverse lunge'] }),
+      S({ n: 'Box jump (low box)', warmTxt: 'Pogo hops 2 × 10 (small, quick, on the balls of the feet), then 2 easy jumps onto the box at about half effort.', role: 'power', p1: [3, 3, 3], p2: [4, 3, 3], rest: 75, restTxt: '60–90 s', unit: 'bw', cue: 'Low box (12–18 in). Jump up, land soft and quiet, stand tall, step down. Reset each rep. Stop the set if a jump gets slower.', alts: ['Speed step-up', 'Squat jump onto mat'] }),
+      S({ n: 'Landmine rotation (rainbow)', warmTxt: 'Empty bar 1 × 4 each side, slow, to groove the hip turn.', speedTest: true, role: 'power', uni: true, care: true, pt: true, p1: [3, 4, 4], p2: [3, 4, 4], effTxt: 'Moderately heavy, RIR 2, hips drive the turn', rest: 30, restTxt: '30 s, then the woodchop', step: 5, inc: 5, startW: 10, wLabel: 'Plates on the bar (lb)', cue: 'Contrast pair, part 1. Barbell end wedged in a corner. Arms straight, rotate the bar from hip to hip by turning the hips and pivoting the back foot. Moderately heavy, about 2 reps in reserve. Left side first.', alts: ['Half-kneeling cable chop (heavier)'] }),
+      S({ n: 'Explosive cable woodchop', warmTxt: 'Covered by the landmine rotation warm-up. Do the first round at about 80% speed.', role: 'power', uni: true, care: true, pt: true, p1: [3, 5, 5], p2: [3, 5, 5], effTxt: 'Light (30–40% of a slow chop), max-speed pull, 2 s return', rest: 90, restTxt: '90 s, then the next round', step: 2.5, inc: 0, startW: 15, cue: 'Contrast pair, part 2: start 30 s after the landmine rotation. Low to high across the body, pull as fast as you can from the hips, take 2 s to return. Light: about 30–40% of a slow chop. Left side first.', alts: ['Band woodchop, fast'] }),
+      S({ n: 'Hack squat', ramp: [[0, 10], [40, 8], [60, 5], [75, 3], [85, 2]], rampMin: 0, rampZero: 'Sled only', role: 'main', day: 'H', test: true, p1: [4, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 1], rest: 165, restTxt: '2.5–3 min', step: 5, inc: 10, startW: 90, wLabel: 'Plates (lb, not counting the sled)', cue: 'Shoulders under the pads, hands on the handles, feet shoulder-width mid-platform. Sit deep under control, drive through mid-foot, don’t lock the knees.', alts: ['Belt squat', 'Leg press', 'Goblet squat'] }),
+      S({ n: 'Romanian deadlift', ramp: [[50, 8], [75, 4]], rampMin: 45, rampZero: 'Empty bar', role: 'sec', day: 'M', p1: [3, 8, 10], p2: [3, 8, 10], r1: [3, 2], r2: [2, 2], rest: 120, restTxt: '2 min', step: 5, startW: 95, cue: 'Soft knees, push hips back, bar close to legs, stop when hamstrings limit. Moderate day for the hinge.', alts: ['DB Romanian deadlift', '45-degree back extension'] }),
+      S({ n: 'Bulgarian split squat', warmTxt: 'Bodyweight 1 × 6 each side, then go straight into the first working set.', role: 'uni', day: 'H', uni: true, sideTest: true, p1: [3, 6, 8], p2: [3, 6, 8], r1: [2, 2], r2: [2, 1], rest: 90, restTxt: '75–90 s per side', step: 5, startW: 30, wLabel: 'Weight (lb, both DBs)', cue: 'Rear foot on bench, torso slightly forward, front knee over mid-foot. Left side first, match reps on the right.', alts: ['Split squat (rear foot on floor)', 'Reverse lunge'] }),
       S({ n: 'Lying leg curl', role: 'iso', p1: [3, 10, 12], p2: [3, 10, 12], r1: [2, 1], r2: [1, 1], rest: 75, restTxt: '60–90 s', step: 5, startW: 50, cue: 'Hips down, 1 s squeeze, 2–3 s lower.', alts: ['Seated leg curl'] }),
       S({ n: 'Single-leg standing calf raise', role: 'iso', uni: true, p1: [3, 10, 15], p2: [3, 10, 15], r1: [2, 1], r2: [1, 1], rest: 45, restTxt: '30–45 s per side', step: 5, startW: 20, wLabel: 'Dumbbell (lb, 0 = bodyweight)', repsLabel: 'Reps (this leg)', cue: 'Ball of one foot on a step, hold a dumbbell on the same side and a rail with the other hand. Full stretch with a 2 s pause at the bottom, full rise. Left first, match reps on the right. Shows any left/right calf gap.', alts: ['Single-leg calf raise on the leg press', 'Standing calf raise (both legs)'] }),
       S({ n: 'Kneeling cable crunch', role: 'iso', p1: [3, 10, 15], p2: [3, 10, 15], r1: [2, 1], r2: [1, 1], rest: 60, restTxt: '60 s', step: 5, startW: 40, cue: 'Kneel facing a high cable, rope beside your head, hips still. Curl the ribs toward the pelvis by rounding the spine, 1 s squeeze, 2 s return. Arms only hold the rope. Builds the six-pack muscle; add load as you would any lift.', alts: ['Machine crunch', 'Weighted decline crunch'] }),
       S({ n: 'Pallof press', role: 'core', uni: true, p1: [3, 10, 10], p2: [3, 10, 10], rest: 45, restTxt: '45 s', step: 5, startW: 20, cue: 'Anti-rotation for boxing. Stand side-on to the cable, press out, resist the twist 2 s, return.', alts: ['Band Pallof press'] })
     ] },
     { key: 'UA', name: 'Upper A', focus: 'Heavy press and row', day: 1, mins: '75–85 min', ex: [
-      S({ n: 'Explosive single-arm cable press', role: 'power', uni: true, care: true, pt: true, p1: [3, 5, 5], p2: [4, 4, 4], effTxt: 'Light (30–40% of a slow press), max-speed press, 2 s return', rest: 60, restTxt: '45–60 s', step: 2.5, inc: 0, startW: 15, cue: 'Pending PT okay. Staggered stance, cable at chest height behind you. Punch-like press straight out as fast as you can, from the legs and hips through the arm; take 2 s to return. Light: about 30–40% of a slow press. Stop if shoulder pain goes above 3. Left first.', alts: ['Single-arm cable press (controlled)'] }),
-      S({ n: 'Kettlebell swing', role: 'power', p1: [2, 8, 8], p2: [3, 6, 6], rest: 60, restTxt: '60 s', step: 5, inc: 0, startW: 35, wLabel: 'Bell (lb)', cue: 'Hinge, hike the bell back, snap the hips; arms just guide. Bell to chest height, no higher.', alts: ['Hip thrust (fast)', 'Broad jump'] }),
-      S({ n: 'Neutral-grip DB bench press', role: 'main', day: 'H', test: true, care: true, p1: [4, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 2], rest: 150, restTxt: '2–3 min', step: 10, startW: 60, wLabel: 'Weight (lb, both DBs)', cue: 'Palms facing, elbows ~45°, stop 1–2 in. above chest, shoulder blades back. Care lift: never closer than 2 reps from failure.', alts: ['Hammer Strength chest press', 'Floor press'] }),
-      S({ n: 'Chest-supported row', role: 'main', day: 'H', test: true, p1: [4, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 1], rest: 120, restTxt: '2 min', step: 5, startW: 70, cue: 'Chest on pad, pull elbows to hips, pause, full stretch.', alts: ['Hammer Strength row', 'Seated cable row'] }),
-      S({ n: 'Lat pulldown (neutral grip)', role: 'sec', day: 'H', p1: [3, 6, 8], p2: [3, 6, 8], r1: [2, 2], r2: [2, 1], rest: 105, restTxt: '90–120 s', step: 5, startW: 90, cue: 'Lean back slightly, pull to upper chest, elbows down and in. Heavy day for the lats.', alts: ['Machine pulldown'] }),
-      S({ n: 'Half-kneeling landmine press', role: 'uni', day: 'H', uni: true, care: true, sideTest: true, p1: [3, 6, 8], p2: [3, 6, 8], r1: [3, 2], r2: [2, 2], rest: 75, restTxt: '60–90 s', step: 5, startW: 25, wLabel: 'Plates on the bar (lb)', cue: 'Barbell end wedged in a corner (towel under it). Kneel on same-side knee, press up and slightly forward, ribs down. Left side first.', alts: ['Single-arm cable press', 'Hammer Strength shoulder press (if PT OK)'] }),
+      S({ n: 'Explosive single-arm cable press', warmTxt: '1 × 5 each side at the working weight, slow and controlled, to check the shoulder (pain 3 or lower).', role: 'power', uni: true, care: true, pt: true, p1: [3, 5, 5], p2: [4, 4, 4], effTxt: 'Light (30–40% of a slow press), max-speed press, 2 s return', rest: 60, restTxt: '45–60 s', step: 2.5, inc: 0, startW: 15, cue: 'Pending PT okay. Staggered stance, cable at chest height behind you. Punch-like press straight out as fast as you can, from the legs and hips through the arm; take 2 s to return. Light: about 30–40% of a slow press. Stop if shoulder pain goes above 3. Left first.', alts: ['Single-arm cable press (controlled)'] }),
+      S({ n: 'Kettlebell swing', warmTxt: 'Kettlebell deadlift 1 × 8 (hinge only, no swing), then 1 × 5 easy swings.', role: 'power', p1: [2, 8, 8], p2: [3, 6, 6], rest: 60, restTxt: '60 s', step: 5, inc: 0, startW: 35, wLabel: 'Bell (lb)', cue: 'Hinge, hike the bell back, snap the hips; arms just guide. Bell to chest height, no higher.', alts: ['Hip thrust (fast)', 'Broad jump'] }),
+      S({ n: 'Neutral-grip DB bench press', ramp: [[40, 10], [60, 6], [80, 3]], rampMin: 10, role: 'main', day: 'H', test: true, care: true, p1: [4, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 2], rest: 150, restTxt: '2–3 min', step: 10, startW: 60, wLabel: 'Weight (lb, both DBs)', cue: 'Palms facing, elbows ~45°, stop 1–2 in. above chest, shoulder blades back. Care lift: never closer than 2 reps from failure.', alts: ['Hammer Strength chest press', 'Floor press'] }),
+      S({ n: 'Chest-supported row', ramp: [[50, 8], [75, 4]], rampMin: 0, role: 'main', day: 'H', test: true, p1: [4, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 1], rest: 120, restTxt: '2 min', step: 5, startW: 70, cue: 'Chest on pad, pull elbows to hips, pause, full stretch.', alts: ['Hammer Strength row', 'Seated cable row'] }),
+      S({ n: 'Lat pulldown (neutral grip)', ramp: [[50, 10]], rampMin: 0, role: 'sec', day: 'H', p1: [3, 6, 8], p2: [3, 6, 8], r1: [2, 2], r2: [2, 1], rest: 105, restTxt: '90–120 s', step: 5, startW: 90, cue: 'Lean back slightly, pull to upper chest, elbows down and in. Heavy day for the lats.', alts: ['Machine pulldown'] }),
+      S({ n: 'Half-kneeling landmine press', ramp: [[0, 6]], rampMin: 0, rampZero: 'Empty bar', role: 'uni', day: 'H', uni: true, care: true, sideTest: true, p1: [3, 6, 8], p2: [3, 6, 8], r1: [3, 2], r2: [2, 2], rest: 75, restTxt: '60–90 s', step: 5, startW: 25, wLabel: 'Plates on the bar (lb)', cue: 'Barbell end wedged in a corner (towel under it). Kneel on same-side knee, press up and slightly forward, ribs down. Left side first.', alts: ['Single-arm cable press', 'Hammer Strength shoulder press (if PT OK)'] }),
       S({ n: 'Cable lateral raise', role: 'iso', care: true, p1: [3, 12, 15], p2: [3, 12, 15], r1: [2, 1], r2: [2, 1], rest: 60, restTxt: '60 s', step: 2.5, startW: 10, cue: 'Cable from low, arm slightly forward of body, raise to shoulder height only, slow lower.', alts: ['DB lateral raise (light)', 'Machine lateral raise'] }),
       S({ n: 'EZ-bar curl', role: 'iso', day: 'H', p1: [3, 6, 8], p2: [3, 6, 8], r1: [2, 1], r2: [2, 1], rest: 60, restTxt: '60 s', step: 5, startW: 45, cue: 'Elbows still, full range, 2 s lower. Superset with pushdown.', alts: ['Cable curl'] }),
       S({ n: 'Rope triceps pushdown', role: 'iso', day: 'H', p1: [3, 8, 10], p2: [3, 8, 10], r1: [2, 1], r2: [1, 1], rest: 60, restTxt: '60 s', step: 5, startW: 35, cue: 'Elbows pinned, spread rope at the bottom.', alts: ['Bar pushdown'] }),
@@ -34,11 +34,11 @@ var PROGRAM = (function () {
       S({ n: 'Cable external rotation', role: 'iso', uni: true, care: true, pt: true, p1: [2, 12, 15], p2: [2, 12, 15], r1: [3, 3], r2: [3, 3], rest: 45, restTxt: '45 s', step: 2.5, inc: 2.5, startW: 5, cue: 'Rotator cuff. Elbow at your side on a rolled towel, rotate the forearm out slowly, 2 s back. Light; no pain. Use your PT’s version if it differs.', alts: ['Band external rotation', 'Side-lying DB external rotation'] })
     ] },
     { key: 'LB', name: 'Lower B', focus: 'Heavy hinge, moderate quads', day: 3, mins: '75–85 min', lower: true, ex: [
-      S({ n: 'Kettlebell swing', role: 'power', p1: [3, 8, 8], p2: [4, 6, 6], rest: 75, restTxt: '60–90 s', step: 5, inc: 0, startW: 35, wLabel: 'Bell (lb)', cue: 'Hinge, hike the bell back, snap the hips; arms just guide. Bell to chest height. Phase 2: heavier bell.', alts: ['Hip thrust (fast)', 'Broad jump'] }),
-      S({ n: 'Speed step-up', role: 'power', uni: true, p1: [3, 4, 4], p2: [3, 4, 4], rest: 60, restTxt: '45–60 s', unit: 'bw', repsLabel: 'Reps (this leg)', cue: 'Knee-height box. Drive up fast through the whole foot, stand tall, step down under control. Left first.', alts: ['Box jump (low box)', 'Lateral bound (small)'] }),
-      S({ n: 'Barbell deadlift', role: 'main', day: 'H', test: true, p1: [3, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 2], rest: 165, restTxt: '2.5–3 min', step: 10, inc: 10, startW: 135, cue: 'Bar over mid-foot, shins to bar, double-overhand grip (straps on top sets, no mixed grip), brace, push the floor away. Reset each rep. Never closer than 2 reps from failure.', alts: ['Block pull (bar on 2–4 in. plates)', 'Sumo deadlift'] }),
-      S({ n: 'Single-leg leg press', role: 'uni', day: 'M', uni: true, sideTest: true, p1: [3, 10, 12], p2: [3, 10, 12], r1: [2, 2], r2: [2, 1], rest: 60, restTxt: '60 s per side', step: 10, startW: 90, cue: 'Foot mid-plate, controlled depth, no knee lockout. Left first. Moderate day for the quads.', alts: ['Step-up'] }),
-      S({ n: 'Hip thrust', role: 'sec', day: 'M', p1: [3, 8, 12], p2: [3, 8, 12], r1: [2, 2], r2: [2, 1], rest: 90, restTxt: '90 s', step: 10, startW: 95, wLabel: 'Weight (lb, bar or machine stack)', cue: 'Machine or barbell (pad on the bar). Upper back on the bench, feet flat, shins vertical at the top. Drive through the heels, ribs down, chin tucked, 1 s squeeze at lockout; don’t arch the low back. Direct glute work for the hip side of your proportions.', alts: ['Barbell glute bridge', 'Single-leg hip thrust'] }),
+      S({ n: 'Kettlebell swing', warmTxt: 'Kettlebell deadlift 1 × 8 (hinge only, no swing), then 1 × 5 easy swings.', role: 'power', p1: [3, 8, 8], p2: [4, 6, 6], rest: 75, restTxt: '60–90 s', step: 5, inc: 0, startW: 35, wLabel: 'Bell (lb)', cue: 'Hinge, hike the bell back, snap the hips; arms just guide. Bell to chest height. Phase 2: heavier bell.', alts: ['Hip thrust (fast)', 'Broad jump'] }),
+      S({ n: 'Speed step-up', warmTxt: '2 easy reps each leg at half speed.', role: 'power', uni: true, p1: [3, 4, 4], p2: [3, 4, 4], rest: 60, restTxt: '45–60 s', unit: 'bw', repsLabel: 'Reps (this leg)', cue: 'Knee-height box. Drive up fast through the whole foot, stand tall, step down under control. Left first.', alts: ['Box jump (low box)', 'Lateral bound (small)'] }),
+      S({ n: 'Barbell deadlift', ramp: [[40, 8], [60, 5], [75, 3], [85, 1]], rampMin: 95, rampZero: 'Bar + 25s', role: 'main', day: 'H', test: true, p1: [3, 4, 6], p2: [4, 4, 6], r1: [3, 2], r2: [2, 2], rest: 165, restTxt: '2.5–3 min', step: 10, inc: 10, startW: 135, cue: 'Bar over mid-foot, shins to bar, double-overhand grip (straps on top sets, no mixed grip), brace, push the floor away. Reset each rep. Never closer than 2 reps from failure.', alts: ['Block pull (bar on 2–4 in. plates)', 'Sumo deadlift'] }),
+      S({ n: 'Single-leg leg press', ramp: [[50, 10]], rampMin: 0, role: 'uni', day: 'M', uni: true, sideTest: true, p1: [3, 10, 12], p2: [3, 10, 12], r1: [2, 2], r2: [2, 1], rest: 60, restTxt: '60 s per side', step: 10, startW: 90, cue: 'Foot mid-plate, controlled depth, no knee lockout. Left first. Moderate day for the quads.', alts: ['Step-up'] }),
+      S({ n: 'Hip thrust', ramp: [[50, 10]], rampMin: 0, role: 'sec', day: 'M', p1: [3, 8, 12], p2: [3, 8, 12], r1: [2, 2], r2: [2, 1], rest: 90, restTxt: '90 s', step: 10, startW: 95, wLabel: 'Weight (lb, bar or machine stack)', cue: 'Machine or barbell (pad on the bar). Upper back on the bench, feet flat, shins vertical at the top. Drive through the heels, ribs down, chin tucked, 1 s squeeze at lockout; don’t arch the low back. Direct glute work for the hip side of your proportions.', alts: ['Barbell glute bridge', 'Single-leg hip thrust'] }),
       S({ n: 'Leg extension', role: 'iso', day: 'M', p1: [2, 12, 15], p2: [2, 12, 15], r1: [2, 1], r2: [1, 1], rest: 60, restTxt: '60 s', step: 5, startW: 50, cue: '1 s squeeze at top, 2–3 s lower.', alts: ['Sissy squat (assisted)'] }),
       S({ n: 'Seated leg curl', role: 'iso', p1: [2, 10, 12], p2: [2, 10, 12], r1: [2, 1], r2: [1, 1], rest: 75, restTxt: '60–90 s', step: 5, startW: 50, cue: 'Lean forward slightly for more stretch.', alts: ['Lying leg curl'] }),
       S({ n: 'Seated calf raise', role: 'iso', p1: [3, 12, 15], p2: [3, 12, 15], r1: [2, 1], r2: [1, 1], rest: 60, restTxt: '60 s', step: 10, startW: 45, cue: 'Pause at bottom, full rise.', alts: ['Standing calf raise'] }),
@@ -46,12 +46,12 @@ var PROGRAM = (function () {
       S({ n: 'Suitcase carry', role: 'core', uni: true, dist: true, p1: [3, 30, 30], p2: [3, 30, 30], rest: 60, restTxt: '60 s', step: 5, startW: 40, wLabel: 'DB or bell (lb)', cue: 'One heavy DB or bell, walk tall without leaning, 30 m per hand. Note if one side is harder.', alts: ['Farmer carry'] })
     ] },
     { key: 'UB', name: 'Upper B', focus: 'Moderate: lats, side delts, arms', day: 4, mins: '75–85 min', ex: [
-      S({ n: 'Landmine rotation (rainbow)', role: 'power', uni: true, care: true, pt: true, p1: [3, 4, 4], p2: [3, 4, 4], effTxt: 'Moderately heavy, RIR 2, hips drive the turn', rest: 30, restTxt: '30 s, then the woodchop', step: 5, inc: 5, startW: 10, wLabel: 'Plates on the bar (lb)', cue: 'Contrast pair, part 1. Barbell end wedged in a corner. Arms straight, rotate the bar from hip to hip by turning the hips and pivoting the back foot. Moderately heavy, about 2 reps in reserve. Left side first.', alts: ['Half-kneeling cable chop (heavier)'] }),
-      S({ n: 'Explosive cable woodchop', role: 'power', uni: true, care: true, pt: true, p1: [3, 5, 5], p2: [3, 5, 5], effTxt: 'Light (30–40% of a slow chop), max-speed pull, 2 s return', rest: 90, restTxt: '90 s, then the next round', step: 2.5, inc: 0, startW: 15, cue: 'Contrast pair, part 2: start 30 s after the landmine rotation. Low to high across the body, pull as fast as you can from the hips, take 2 s to return. Light: about 30–40% of a slow chop. Left side first.', alts: ['Band woodchop, fast'] }),
-      S({ n: 'Speed step-up', role: 'power', uni: true, p1: [2, 4, 4], p2: [3, 4, 4], rest: 60, restTxt: '45–60 s', unit: 'bw', repsLabel: 'Reps (this leg)', cue: 'Knee-height box. Drive up fast through the whole foot, stand tall, step down under control. Left first.', alts: ['Box jump (low box)', 'Lateral bound (small)'] }),
-      S({ n: 'Assisted pull-up', role: 'main', day: 'M', care: true, invert: true, p1: [3, 10, 12], p2: [3, 8, 10], r1: [3, 2], r2: [2, 2], rest: 105, restTxt: '90–120 s', step: 5, startW: 70, wLabel: 'Assistance (lb, less is harder)', cue: 'Neutral or shoulder-width grip, full hang to chin over bar, no kipping. Moderate day for the lats.', alts: ['Wide neutral-grip pulldown'] }),
-      S({ n: 'Single-arm DB row', role: 'uni', day: 'M', uni: true, sideTest: true, p1: [3, 10, 12], p2: [3, 8, 10], r1: [2, 2], r2: [2, 1], rest: 60, restTxt: '60 s per side', step: 5, startW: 40, wLabel: 'Dumbbell (lb)', cue: 'Hand and knee on bench, pull DB to hip, full stretch. Left first.', alts: ['Single-arm cable row'] }),
-      S({ n: 'Low-incline DB press', role: 'sec', day: 'M', care: true, p1: [3, 10, 12], p2: [3, 8, 10], r1: [3, 2], r2: [2, 2], rest: 90, restTxt: '90 s', step: 10, startW: 45, wLabel: 'Weight (lb, both DBs)', cue: '15–30° bench, neutral or slight-angle grip, shortened bottom. Moderate day for pressing.', alts: ['Incline Hammer Strength press'] }),
+      S({ n: 'Landmine rotation (rainbow)', warmTxt: 'Empty bar 1 × 4 each side, slow, to groove the hip turn.', role: 'power', uni: true, care: true, pt: true, p1: [3, 4, 4], p2: [3, 4, 4], effTxt: 'Moderately heavy, RIR 2, hips drive the turn', rest: 30, restTxt: '30 s, then the woodchop', step: 5, inc: 5, startW: 10, wLabel: 'Plates on the bar (lb)', cue: 'Contrast pair, part 1. Barbell end wedged in a corner. Arms straight, rotate the bar from hip to hip by turning the hips and pivoting the back foot. Moderately heavy, about 2 reps in reserve. Left side first.', alts: ['Half-kneeling cable chop (heavier)'] }),
+      S({ n: 'Explosive cable woodchop', warmTxt: 'Covered by the landmine rotation warm-up. Do the first round at about 80% speed.', role: 'power', uni: true, care: true, pt: true, p1: [3, 5, 5], p2: [3, 5, 5], effTxt: 'Light (30–40% of a slow chop), max-speed pull, 2 s return', rest: 90, restTxt: '90 s, then the next round', step: 2.5, inc: 0, startW: 15, cue: 'Contrast pair, part 2: start 30 s after the landmine rotation. Low to high across the body, pull as fast as you can from the hips, take 2 s to return. Light: about 30–40% of a slow chop. Left side first.', alts: ['Band woodchop, fast'] }),
+      S({ n: 'Speed step-up', warmTxt: '2 easy reps each leg at half speed.', role: 'power', uni: true, p1: [2, 4, 4], p2: [3, 4, 4], rest: 60, restTxt: '45–60 s', unit: 'bw', repsLabel: 'Reps (this leg)', cue: 'Knee-height box. Drive up fast through the whole foot, stand tall, step down under control. Left first.', alts: ['Box jump (low box)', 'Lateral bound (small)'] }),
+      S({ n: 'Assisted pull-up', warmTxt: '1 × 6 with about 30 lb more assistance than your working weight.', role: 'main', day: 'M', care: true, invert: true, p1: [3, 10, 12], p2: [3, 8, 10], r1: [3, 2], r2: [2, 2], rest: 105, restTxt: '90–120 s', step: 5, startW: 70, wLabel: 'Assistance (lb, less is harder)', cue: 'Neutral or shoulder-width grip, full hang to chin over bar, no kipping. Moderate day for the lats.', alts: ['Wide neutral-grip pulldown'] }),
+      S({ n: 'Single-arm DB row', ramp: [[50, 8]], rampMin: 5, role: 'uni', day: 'M', uni: true, sideTest: true, p1: [3, 10, 12], p2: [3, 8, 10], r1: [2, 2], r2: [2, 1], rest: 60, restTxt: '60 s per side', step: 5, startW: 40, wLabel: 'Dumbbell (lb)', cue: 'Hand and knee on bench, pull DB to hip, full stretch. Left first.', alts: ['Single-arm cable row'] }),
+      S({ n: 'Low-incline DB press', ramp: [[50, 10], [75, 5]], rampMin: 10, role: 'sec', day: 'M', care: true, p1: [3, 10, 12], p2: [3, 8, 10], r1: [3, 2], r2: [2, 2], rest: 90, restTxt: '90 s', step: 10, startW: 45, wLabel: 'Weight (lb, both DBs)', cue: '15–30° bench, neutral or slight-angle grip, shortened bottom. Moderate day for pressing.', alts: ['Incline Hammer Strength press'] }),
       S({ n: 'Cable lateral raise', role: 'iso', care: true, p1: [4, 12, 15], p2: [4, 12, 15], r1: [2, 1], r2: [2, 1], rest: 60, restTxt: '60 s', step: 2.5, startW: 10, cue: 'Cable from low, arm slightly forward of body, raise to shoulder height only, slow lower.', alts: ['DB lateral raise (light)', 'Machine lateral raise'] }),
       S({ n: 'Straight-arm cable pulldown', role: 'iso', care: true, p1: [2, 12, 15], p2: [2, 12, 15], r1: [2, 1], r2: [1, 1], rest: 60, restTxt: '60 s', step: 5, startW: 30, cue: 'Slight hinge, arms nearly straight, sweep bar to thighs.', alts: ['DB pullover (light)'] }),
       S({ n: 'Reverse cable fly', role: 'iso', p1: [3, 12, 15], p2: [3, 12, 15], r1: [2, 1], r2: [2, 1], rest: 45, restTxt: '45 s', step: 2.5, startW: 10, cue: 'Cross cables, arms slightly bent, pull wide, squeeze.', alts: ['Rear delt machine'] }),
@@ -61,6 +61,66 @@ var PROGRAM = (function () {
       S({ n: 'Scap push-up', role: 'iso', pt: true, care: true, p1: [2, 10, 12], p2: [2, 10, 12], rest: 45, restTxt: '45 s', unit: 'bw', cue: 'Scapular control. Hands on a bench (incline), arms straight: let the shoulder blades come together, then push the bench away to spread them. Slow, no pain.', alts: ['Serratus wall slide (foam roller)', 'Band Y raise (light)'] })
     ] }
   ];
+
+  /* Session warm-ups: general part done before the first exercise. Ramp-up sets live on each exercise (ramp = [% of today's working weight, reps]; warmTxt = fixed text). */
+  var WARMUP = {
+    LA: { mins: '10 min', steps: [
+      'Bike or elliptical 5 min, easy, last minute a bit quicker',
+      'Leg swings, front to back, 10 each leg',
+      'Leg swings, side to side, 10 each leg',
+      'Ankle rocks (knee over toes, heel down) 8 each side',
+      'Bodyweight squats 2 × 10, second set with a 2 s pause at the bottom',
+      'Glute bridges 1 × 12, 2 s squeeze at the top',
+      'Reverse lunges 5 each leg',
+      'Band pull-aparts 1 × 15 and band external rotation 1 × 12 each arm (for the landmine and the hack squat pads)'
+    ] },
+    UA: { mins: '10 min', steps: [
+      'Bike or elliptical 5 min, easy, last minute a bit quicker',
+      'Arm circles, small to large, 10 forward and 10 back',
+      'Band pull-aparts 2 × 15',
+      'Band external rotation 2 × 12 each arm (or your PT’s version)',
+      'Wall slides 1 × 10 (any wall, pillar or door frame; or lying on the floor)',
+      'Open-book T-spine rotation 5 each side',
+      'Incline scap push-ups 1 × 10, hands on a bench',
+      'Bodyweight good mornings 1 × 10 (hip hinge for the swings)'
+    ] },
+    LB: { mins: '10 min', steps: [
+      'Bike or elliptical 5 min, easy, last minute a bit quicker',
+      'Leg swings, front to back, 10 each leg',
+      'Leg swings, side to side, 10 each leg',
+      'Bodyweight good mornings 1 × 10, hands on hips, push the hips back',
+      'Glute bridges 2 × 12, 2 s squeeze at the top',
+      'Bodyweight squats 1 × 10',
+      'Lateral lunges 5 each side',
+      'Band pull-aparts 1 × 15 (sets the upper back for the deadlift)'
+    ] },
+    UB: { mins: '10 min', steps: [
+      'Bike or elliptical 5 min, easy, last minute a bit quicker',
+      'Arm circles, small to large, 10 forward and 10 back',
+      'Band pull-aparts 2 × 15',
+      'Band external rotation 2 × 12 each arm (or your PT’s version)',
+      'Wall slides 1 × 10 (any wall, pillar or door frame; or lying on the floor)',
+      'Open-book T-spine rotation 5 each side',
+      'Light straight-arm cable pulldown 1 × 12 (wakes up the lats for the pull-ups)',
+      'Leg swings, front to back, 10 each leg, and bodyweight squats 1 × 10 (for the step-ups)'
+    ] }
+  };
+  WARMUP.after = 'Then each exercise screen shows its own warm-up sets. Do the power drills next, while fresh.';
+
+  /* Ramp-up sets for one exercise: list of { w, reps, label } from today's working weight w. Re-entry and deload weeks drop the heaviest step. */
+  function ramp(ex, w, wk, test) {
+    if (!ex.ramp || !(w > 0)) return [];
+    var steps = ex.ramp.slice(), easy = (wk <= 2 || wk === 7 || wk === 12) && !test;
+    if (easy && steps.length > 2) steps.pop();
+    var step = ex.step || 5, min = ex.rampMin || 0, gap = Math.max(step, w * 0.1), out = [], last = -1;
+    steps.forEach(function (s) {
+      var x = Math.max(min, Math.round(w * s[0] / 100 / step) * step);
+      if (x >= w || (last >= 0 && x < last + gap)) return;
+      out.push({ w: x, reps: s[1], label: x === 0 || (x === min && ex.rampZero) ? ex.rampZero || '' : '' });
+      last = x;
+    });
+    return out;
+  }
 
   var PHASES = ['', 'Re-entry', 'Re-entry', 'Phase 1', 'Phase 1', 'Phase 1', 'Phase 1', 'Deload', 'Phase 2', 'Phase 2', 'Phase 2', 'Phase 2', 'Deload + retest'];
   var PHASE_LONG = ['', 'Re-entry and baseline', 'Re-entry and baseline', 'Build', 'Build', 'Build', 'Build', 'Deload and partial retest', 'Strength and power', 'Strength and power', 'Strength and power', 'Strength and power', 'Deload and full retest'];
@@ -160,11 +220,16 @@ var PROGRAM = (function () {
       'Every lifting day starts with the warm-up, then the power drills, while you are fresh.',
       'Every day: PT exercises first, plus 5–10 min mobility. Upper days stay 72 hours apart (Mon and Thu) for the left shoulder.'
     ] },
-    { id: 'warm', title: 'Warm-up (8–10 min)', lines: [
-      'Bike 5 min.',
-      'Band pull-aparts 2 × 15; band external rotation 2 × 12 each (or PT version); wall slides 1 × 10.',
-      'Lower days add bodyweight squats, glute bridges, leg swings.',
-      'Then the power drills, then 2–3 ramp-up sets before the first main lift.'
+    { id: 'warm', title: 'Warm-up (about 10 min + ramp-up sets)', lines: [
+      'Each session has its own warm-up list. On Today, tap Show steps on the Warm-up card, then tick it off when done.',
+      'All four start with 5 min easy on the bike or elliptical, then 7 mobility and activation moves with set counts (leg swings 10 each leg, bodyweight squats 2 × 10, band pull-aparts 2 × 15 and so on). About 10 min in total.',
+      'Ramp-up sets: before each main lift, the exercise screen lists warm-up sets with weights worked out from today’s suggested weight. Example, hack squat at 90 lb of plates: sled only × 10, 35 × 8, 55 × 5, 70 × 3.',
+      'Power drills get a short primer instead: pogo hops before box jumps, kettlebell deadlifts before swings, empty-bar rotations before the landmine rotation.',
+      'Rest 45–60 s between light ramp sets and 90 s–2 min before the first working set. Ramp sets should feel easy; never take them near failure. Don’t log them.',
+      'Weeks 1–2, the deload weeks and week 12 (except test lifts) drop the heaviest ramp step. Test days use the full ramp.',
+      'Later exercises for a muscle that is already warm (curls, raises, leg curls, calf work) need no ramp: the first set is the warm-up. The second big lift of the day gets one or two lighter sets.',
+      'Feeling stiff or cold, or the shoulder is grumpy: add 2–3 min on the bike and one more light ramp set. Skip any move that pushes shoulder pain above 3 and use your PT’s version.',
+      'PT exercises still come first on any day you have them.'
     ] },
     { id: 'power', title: 'Power drills', lines: [
       'Done first, right after the warm-up, because power fades fastest with age and needs fresh legs.',
@@ -286,6 +351,6 @@ var PROGRAM = (function () {
   var NUTRITION = { kcal: [1880, 2080], protein: [140, 160], steps: [8000, 10000], carbs: [150, 200], fat: [60, 70], fiber: 30, drinksWeek: 2, gramsPerDrink: 14, minKcal: 1000,
     lossPerWeek: [0.5, 1.0], proteinAdd: [10, 20, 30, 40] };
 
-  return { NUTRITION: NUTRITION, SESSIONS: SESSIONS, PHASES: PHASES, PHASE_LONG: PHASE_LONG, rx: rx, rirFor: rirFor, CALENDAR_DAY: CALENDAR_DAY, INTERVALS: INTERVALS, FRIDAY: FRIDAY, GUIDE: GUIDE, WEEKS: 12,
+  return { NUTRITION: NUTRITION, SESSIONS: SESSIONS, PHASES: PHASES, PHASE_LONG: PHASE_LONG, rx: rx, rirFor: rirFor, WARMUP: WARMUP, ramp: ramp, CALENDAR_DAY: CALENDAR_DAY, INTERVALS: INTERVALS, FRIDAY: FRIDAY, GUIDE: GUIDE, WEEKS: 12,
     MEASURE_DAYS: 28, GUIDE_URL: 'https://claude.ai/artifact/HjcDSYgQS5MmXot8NTPPYK' };
 })();
