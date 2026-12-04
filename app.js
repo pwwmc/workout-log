@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.6';
+  var VERSION = '1.2.8';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -11,17 +11,25 @@
     return { v: 1, settings: { start: '2026-11-29', baseHR: null, keepAwake: true, sound: true, lastExport: null },
       pos: { wk: 1, done: [] }, lighten: null, breakAck: null, sessions: [], sets: [], checks: [], body: [], cardio: [], nutrition: [], swaps: {}, active: null };
   }
+  /* Fill in any fields a newer version added, so older saved data and older backups load cleanly. */
+  function normalize(s) {
+    var f = fresh(); for (var k in f) if (!(k in s)) s[k] = f[k];
+    if (!s.settings || typeof s.settings !== 'object') s.settings = f.settings;
+    for (var k2 in f.settings) if (!(k2 in s.settings)) s.settings[k2] = f.settings[k2];
+    if (!s.swaps || typeof s.swaps !== 'object') s.swaps = {};
+    return s;
+  }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.v === 1) { var f = fresh(); for (var k in f) if (!(k in s)) s[k] = f[k]; for (var k2 in f.settings) if (!(k2 in s.settings)) s.settings[k2] = f.settings[k2]; return s; }
+      if (s && s.v === 1) return normalize(s);
     } catch (e) { /* fall through */ }
     return fresh();
   }
   var DB = load();
   /* Keep logged sets pointing at the right exercise when a session's exercise list changes (e.g. v1.2.1 swap).
      Only the internal index (exi) is re-aimed, by the exercise's original name; logged values never change. */
-  (function remapExercises() {
+  function remapExercises() {
     var changed = false;
     DB.sets.forEach(function (st) {
       var sess = null; for (var i = 0; i < P.SESSIONS.length; i++) if (P.SESSIONS[i].key === st.key) sess = P.SESSIONS[i];
@@ -34,7 +42,26 @@
       if (as && DB.active.exIdx >= as.ex.length) { DB.active.exIdx = 0; changed = true; }
     }
     if (changed) try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* ignore */ }
-  })();
+  }
+  /* v1.2.8: swaps belong to one session (key 'UB|Landmine rotation (rainbow)'), not to every session that has the
+     exercise. Before, a swap made on Lower A also replaced the same exercise on Upper B. An old swap is kept only for
+     the sessions where the most recent logged set of that exercise was the swapped-in one; otherwise it is dropped. */
+  function migrateSwaps() {
+    var old = DB.swaps || {}, out = {}, changed = false;
+    Object.keys(old).forEach(function (nm) {
+      if (nm.indexOf('|') > 0) { out[nm] = old[nm]; return; }
+      changed = true;
+      P.SESSIONS.forEach(function (s) {
+        if (!s.ex.some(function (e) { return e.n === nm; })) return;
+        for (var i = DB.sets.length - 1; i >= 0; i--) {
+          var st = DB.sets[i];
+          if (st.key === s.key && st.orig === nm) { if (st.ex === old[nm]) out[s.key + '|' + nm] = old[nm]; return; }
+        }
+      });
+    });
+    if (changed) { DB.swaps = out; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* ignore */ } }
+  }
+  remapExercises(); migrateSwaps();
   /* v1.2.5: sessions finished before the program start date (practice runs) no longer count toward week 1,
      and an empty session left open on an earlier day is closed. Logged sets and sessions are kept as they are. */
   (function tidyPosition() {
@@ -76,7 +103,9 @@
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function calWeek(dateStr) { return Math.floor(daysBetween(DB.settings.start, dateStr) / 7) + 1; }
   function getSession(key) { for (var i = 0; i < P.SESSIONS.length; i++) if (P.SESSIONS[i].key === key) return P.SESSIONS[i]; return null; }
-  function exName(ex) { return DB.swaps[ex.n] || ex.n; }
+  /* Swaps are saved per session: a swap on Lower A does not change Upper B. */
+  function swapOf(ex, key) { return DB.swaps[key + '|' + ex.n] || null; }
+  function exName(ex, key) { return swapOf(ex, key) || ex.n; }
   function unitOf(ex) { return ex.unit === 'kg' ? 'kg' : 'lb'; }
   function rxFor(ex, wk, key) {
     var r = P.rx(ex, wk, key), o = {}; for (var k in r) o[k] = r[k];
@@ -140,12 +169,13 @@
     var sid = hist[hist.length - 1].sid;
     return hist.filter(function (s) { return s.sid === sid; });
   }
-  function advise(ex, wk, key, excludeSid) { UI._adviseWk = wk; return adviseFrom(ex, lastSetsFor(exName(ex), excludeSid), rxFor(ex, wk, key)); }
+  function advise(ex, wk, key, excludeSid) { UI._adviseWk = wk; return adviseFrom(ex, lastSetsFor(exName(ex, key), excludeSid), rxFor(ex, wk, key)); }
 
   /* ---------- active session ---------- */
   function ensureActive(key) {
     if (DB.active && DB.active.key === key) return DB.active;
-    DB.active = { sid: uid(), wk: DB.pos.wk, key: key, date: today(), startedAt: Date.now(), exIdx: 0, side: 'L', w: 0, r: 0, rir: null, pain: null, timerEnd: 0, timerTotal: 0, restDone: false, warm: false };
+    DB.active = { sid: uid(), wk: DB.pos.wk, key: key, date: today(), startedAt: Date.now(), exIdx: 0, side: 'L', w: 0, r: 0, rir: null, pain: null, timerEnd: 0, timerTotal: 0, restDone: false, warm: !!UI.warmPre };
+    UI.warmPre = false;
     return DB.active;
   }
   function sessSets(sid) { return DB.sets.filter(function (s) { return s.sid === sid; }); }
@@ -163,7 +193,7 @@
     var a = DB.active, sess = getSession(a.key), ex = sess.ex[a.exIdx], r = rxFor(ex, a.wk, a.key);
     var mine = exSets(a, a.exIdx);
     var setNo = mine.filter(function (s) { return !ex.uni || s.side === a.side; }).length + 1;
-    DB.sets.push({ id: uid(), sid: a.sid, date: a.date, wk: a.wk, key: a.key, exi: a.exIdx, ex: exName(ex), orig: ex.n, side: ex.uni ? a.side : 'Both', setNo: setNo,
+    DB.sets.push({ id: uid(), sid: a.sid, date: a.date, wk: a.wk, key: a.key, exi: a.exIdx, ex: exName(ex, a.key), orig: ex.n, side: ex.uni ? a.side : 'Both', setNo: setNo,
       w: ex.unit === 'bw' ? 0 : a.w, r: a.r, rir: a.rir, rpe: a.rir == null ? null : 10 - a.rir, pain: a.pain, bw: ex.unit === 'bw', unit: ex.unit, dist: !!ex.dist, extra: UI.extra || false, rxSets: r.sets, rxHi: r.hi, rxLo: r.lo, rxRir: r.rir ? r.rir[1] : null });
     if (ex.uni) a.side = a.side === 'L' ? 'R' : 'L';
     a.rir = null; a.pain = null;
@@ -392,10 +422,10 @@
       if (ex.invert && ex.unit !== 'bw') load = num(adv.w) + ' lb assist';
       var target = r.sets + ' × ' + rangeTxt(r) + (ex.dist ? ' m' : '') + (ex.uni ? ' each' : '') + (load ? ' · ' + load : '') + ' · ' + r.eff;
       var pills = ''; for (var k = 0; k < r.sets; k++) pills += '<span class="pill' + (k < d ? ' on' : '') + '"></span>';
-      var swapped = DB.swaps[ex.n];
+      var swapped = swapOf(ex, key);
       return '<button class="excard' + (complete ? ' done' : '') + '" data-a="open-ex" data-v="' + i + '">' +
         '<span class="num">' + (complete ? '✓' : (i + 1)) + '</span><span class="grow stack" style="gap:6px">' +
-        '<span class="exname">' + esc(exName(ex)) + '</span><span class="sub">' + esc(target) + '</span>' +
+        '<span class="exname">' + esc(exName(ex, key)) + '</span>' + (swapped ? '<span class="small" style="font-weight:600">Swapped in for ' + esc(ex.n) + '. To switch back: tap, then Swap exercise.</span>' : '') + '<span class="sub">' + esc(target) + '</span>' +
         '<span class="meta"><span class="pills">' + pills + '</span><span class="small" style="font-weight:600">' + (complete ? 'Done' : (d ? d + ' of ' + r.sets + ' sets' : r.sets + (r.sets === 1 ? ' set' : ' sets'))) + '</span>' +
         (ex.uni ? '<span class="tag uni">LEFT / RIGHT</span>' : '') + (ex.role === 'power' ? '<span class="tag power">POWER</span>' : '') + (ex.day === 'H' ? '<span class="tag heavy">HEAVY</span>' : ex.day === 'M' ? '<span class="tag moderate">MODERATE</span>' : '') + (ex.care ? '<span class="tag care">SHOULDER CARE</span>' : '') + (ex.pt ? '<span class="tag pt">CHECK WITH PT</span>' : '') + (swapped ? '<span class="tag swap">SWAP</span>' : '') +
         '</span></span>' + IC.chev + '</button>';
@@ -412,7 +442,7 @@
   function renderEx() {
     var a = DB.active, sess = getSession(a.key), ex = sess.ex[a.exIdx], r = rxFor(ex, a.wk, a.key);
     var sets = exSets(a, a.exIdx), d = doneCount(ex, sets), complete = d >= r.sets, showInputs = !complete || UI.extra;
-    var adv = advise(ex, a.wk, a.key, a.sid), u = unitOf(ex), name = exName(ex);
+    var adv = advise(ex, a.wk, a.key, a.sid), u = unitOf(ex), name = exName(ex, a.key), swappedEx = swapOf(ex, a.key);
     var h = '<div class="topbar"><button class="back" data-a="back">' + IC.back + 'Today</button><div class="grow"></div>' +
       '<button class="btn link" data-a="prev-ex" ' + (a.exIdx === 0 ? 'disabled' : '') + ' aria-label="Previous exercise">‹ Prev</button>' +
       '<div class="small" style="font-weight:600">' + (a.exIdx + 1) + ' of ' + sess.ex.length + '</div>' +
@@ -428,14 +458,14 @@
       '<div style="font-size:18px;font-weight:600">' + r.sets + ' × ' + rangeTxt(r) + (ex.dist ? ' m' : '') + (ex.uni ? ' each side' : '') + ' · ' + esc(r.eff) + '</div>' +
       '<div class="sub">Rest ' + esc(ex.restTxt) + '</div>' +
       (ex.care || ex.pt ? '<div class="row" style="flex-wrap:wrap;gap:6px">' + (ex.care ? '<span class="tag care">SHOULDER CARE · pain rule applies</span>' : '') + (ex.pt ? '<span class="tag pt">CHECK WITH PT before doing this</span>' : '') + '</div>' : '') +
-      (DB.swaps[ex.n] ? '<div class="small">Swapped in for ' + esc(ex.n) + '. Logged under its own name.</div>' : '') +
-      '<div class="cue">' + esc(DB.swaps[ex.n] ? 'Same purpose as ' + ex.n + '. Use the usual technique for this exercise.' : ex.cue) + '</div>' +
+      (swappedEx ? '<div class="small">Swapped in for ' + esc(ex.n) + ' in ' + esc(sess.name) + ' only. Logged under its own name.</div>' : '') +
+      '<div class="cue">' + esc(swappedEx ? 'Same purpose as ' + ex.n + '. Use the usual technique for this exercise.' : ex.cue) + '</div>' +
       (r.note ? '<div class="note info">' + esc(r.note) + '</div>' : '') +
       (adv.kind !== 'first' || !sets.length ? '<div class="small"><b>Suggestion:</b> ' + esc(ex.unit === 'bw' ? 'Reps as prescribed.' : num(adv.w) + ' ' + (ex.invert ? 'lb assistance' : u) + '. ' + adv.why) + '</div>' : '') +
       '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" data-a="swap-toggle">' + (UI.swapOpen ? 'Close swap list' : 'Swap exercise') + '</button></div>';
     if (UI.swapOpen) {
-      var cur = exName(ex);
-      h += '<div class="stack" style="gap:8px"><div class="label">Same purpose, from your exercise library. The swap stays until you switch back.</div>' +
+      var cur = exName(ex, a.key);
+      h += '<div class="stack" style="gap:8px"><div class="label">Same purpose, from your exercise library. The swap applies to ' + esc(sess.name) + ' only and stays until you switch back.</div>' +
         [ex.n].concat(ex.alts).map(function (nm, k) { return '<button class="option' + (cur === nm ? ' on' : '') + '" data-a="swap-pick" data-v="' + esc(nm) + '">' + (k === 0 ? 'Original: ' : '') + esc(nm) + (cur === nm ? '  ✓' : '') + '</button>'; }).join('') + '</div>';
     }
     h += '</div>';
@@ -479,7 +509,7 @@
       act = 'log';
       if (UI.extra) sec = '<button class="btn link" data-a="extra-off">Done with extra sets</button>';
     } else {
-      if (a.exIdx < sess.ex.length - 1) { label = 'Next: ' + exName(sess.ex[a.exIdx + 1]); act = 'next-ex'; }
+      if (a.exIdx < sess.ex.length - 1) { label = 'Next: ' + exName(sess.ex[a.exIdx + 1], a.key); act = 'next-ex'; }
       else { label = 'Finish session'; act = 'finish-open'; }
       sec = '<button class="btn link" data-a="extra-on">Log an extra set</button>';
     }
@@ -499,7 +529,7 @@
     sets.forEach(function (s) { if (!s.bw && s.unit !== 'kg') volume += s.w * s.r; if (s.pain != null) maxPain = Math.max(maxPain == null ? 0 : maxPain, s.pain); });
     var rows = sess.ex.map(function (ex, i) {
       var mine = a ? exSets(a, i) : [], r = rxFor(ex, wk, key), d = doneCount(ex, mine); if (d >= r.sets) doneEx++;
-      if (!mine.length) return '<div class="li"><div class="row"><span class="grow" style="font-size:17px;font-weight:700">' + esc(exName(ex)) + '</span><span class="small" style="font-weight:700">Not logged</span></div></div>';
+      if (!mine.length) return '<div class="li"><div class="row"><span class="grow" style="font-size:17px;font-weight:700">' + esc(exName(ex, key)) + '</span><span class="small" style="font-weight:700">Not logged</span></div></div>';
       var nextWk = Math.min(12, wk + 1); UI._adviseWk = nextWk;
       var nx = adviseFrom(ex, mine, rxFor(ex, nextWk, key));
       var best = mine.reduce(function (p, c) { return vol(c) > vol(p) ? c : p; });
@@ -510,7 +540,7 @@
         for (var k = 0; k < Math.min(Ls.length, Rs.length); k++) worst = Math.max(worst, gapPct(Ls[k], Rs[k]));
         if (Rs.length) gapTxt = '<span class="gap' + (worst > 10 ? ' flag' : '') + '" style="align-self:flex-start">Left/right gap ' + worst + '%' + (worst > 10 ? ' · add a set for the weaker side' : '') + '</span>';
       }
-      return '<div class="li stack" style="gap:3px"><div class="row" style="justify-content:space-between"><span style="font-size:17px;font-weight:700">' + esc(exName(ex)) + '</span>' +
+      return '<div class="li stack" style="gap:3px"><div class="row" style="justify-content:space-between"><span style="font-size:17px;font-weight:700">' + esc(exName(ex, key)) + '</span>' +
         '<span class="' + (nx.kind === 'up' ? 'tag uni' : 'small') + '" style="font-weight:700;white-space:nowrap">' + esc(nextTxt) + '</span></div>' +
         '<span class="small">' + d + ' of ' + r.sets + ' sets · best ' + setTxt(ex, best, true) + '</span>' + gapTxt + '</div>';
     }).join('');
@@ -538,7 +568,7 @@
       var t = today(), ex = DB.checks.filter(function (c) { return c.date === t; })[0], prev = lastOf(DB.checks);
       var base = { date: t, sleep: prev && prev.sleep != null ? prev.sleep : 7.5, hr: prev && prev.hr ? prev.hr : 60, bw: lastBw() || 172, ready: null, sore: null, pain: null, pt: false, protein: 0, note: '' };
       UI.check = ex ? JSON.parse(JSON.stringify(ex)) : base;
-      ['sleep', 'hr', 'bw'].forEach(function (k) { if (UI.check[k] == null || UI.check[k] === '') { UI.check[k] = base[k]; UI.check['_new_' + k] = true; } });
+      ['sleep', 'hr', 'bw'].forEach(function (k) { if (!ex || UI.check[k] == null || UI.check[k] === '') { UI.check[k] = base[k]; UI.check['_new_' + k] = true; } });
       if (UI.check.protein == null) UI.check.protein = 0;
       UI.check.isEdit = !!ex && ex.sleep != null;
     }
@@ -548,6 +578,7 @@
     h += stepper('Resting heart rate (bpm)' + (b ? ' · baseline ' + b : ''), String(c.hr), 'c-hr', 'c-step-hr', true, 'numeric');
     if (b && c.hr >= b + 5) h += '<div class="note warn">5 or more above baseline. If this lasts a week with low readiness, deload early.</div>';
     h += stepper('Body weight (lb) · after the bathroom, before eating', fix1(c.bw), 'c-bw', 'c-step-bw', true);
+    if (c._new_bw || c._new_hr) h += '<div class="small">' + (c._new_bw && c._new_hr ? 'Weight and heart rate are' : c._new_bw ? 'Weight is' : 'Heart rate is') + ' carried over from your last check-in. Update ' + (c._new_bw && c._new_hr ? 'them' : 'it') + ' before saving.</div>';
     h += stepper('Protein so far today (g) · target ' + N.protein[0] + '–' + N.protein[1], String(Math.round(c.protein || 0)), 'c-protein', 'c-step-protein', true, 'numeric');
     h += '<div class="stack"><label class="label" for="csteps">Steps yesterday (optional) · target ' + N.steps[0].toLocaleString('en-US') + '–' + N.steps[1].toLocaleString('en-US') + '</label><input id="csteps" class="field" type="text" inputmode="numeric" data-f="c-steps" value="' + (c.steps ? c.steps : '') + '" placeholder="From your phone\u2019s step count"></div>';
     h += '<div class="stack"><div class="label">Readiness · 1 = drained, 5 = ready to go</div>' + chipRow(nums(1, 5), 5, c.ready, 'c-ready') + '</div>';
@@ -564,12 +595,13 @@
   var BODY_SINGLE = [['waist', 'Waist (at navel)'], ['shoulders', 'Shoulders (widest point)'], ['hips', 'Hips / glutes (widest point)']];
   var BODY_PAIR = [['arm', 'Arm (flexed)'], ['thigh', 'Thigh (mid-thigh)'], ['calf', 'Calf (widest point)']];
   var BODY_KEYS = ['waist', 'shoulders', 'hips', 'armL', 'armR', 'thighL', 'thighR', 'calfL', 'calfR'];
-  function gapPct(L, R) { return L && R ? Math.abs(L - R) / Math.max(L, R) * 100 : null; }
+  /* Left/right gap for body measurements (inches). Named apart from gapPct, which compares logged sets. */
+  function sizeGap(L, R) { return L && R ? Math.abs(L - R) / Math.max(L, R) * 100 : null; }
   function avg2(L, R) { return L && R ? (L + R) / 2 : (L || R || null); }
   function bodyRatios(b) {
     var arm = avg2(b.armL, b.armR), calf = avg2(b.calfL, b.calfR);
     return { sw: b.shoulders && b.waist ? b.shoulders / b.waist : null, wh: b.waist && b.hips ? b.waist / b.hips : null, ca: arm && calf ? calf / arm : null,
-      gaps: [['Arm', gapPct(b.armL, b.armR)], ['Thigh', gapPct(b.thighL, b.thighR)], ['Calf', gapPct(b.calfL, b.calfR)]] };
+      gaps: [['Arm', sizeGap(b.armL, b.armR)], ['Thigh', sizeGap(b.thighL, b.thighR)], ['Calf', sizeGap(b.calfL, b.calfR)]] };
   }
   function renderBody() {
     if (!UI.body) {
@@ -589,7 +621,7 @@
       (prev && prev.waist ? '<div class="small">Waist ' + (b.waist - prev.waist >= 0 ? '+' : '') + fix2(b.waist - prev.waist) + ' in vs last time.</div>' : '');
     BODY_SINGLE.forEach(function (f) { h += stepper(f[1], fix2(b[f[0]]), 'b-' + f[0], 'b-step-' + f[0], true); });
     BODY_PAIR.forEach(function (f) {
-      var L = b[f[0] + 'L'], R = b[f[0] + 'R'], g = gapPct(L, R) || 0;
+      var L = b[f[0] + 'L'], R = b[f[0] + 'R'], g = sizeGap(L, R) || 0;
       h += '<div class="stack"><div class="row" style="justify-content:space-between"><span class="label">' + f[1] + '</span><span class="gap">Gap ' + g.toFixed(1) + '%</span></div><div class="grid2">' +
         ['L', 'R'].map(function (sd) {
           var k = f[0] + sd;
@@ -684,7 +716,7 @@
       h += '<div class="card pad stack chart"><div class="label">' + esc(nm) + ' · estimated 1-rep max (lb)</div>' + lineChart(order.map(function (k) { return bySid[k]; }), { label: nm, fmt: function (v) { return String(Math.round(v)); } }) + '</div>';
     });
     var uniNames = {};
-    P.SESSIONS.forEach(function (s) { s.ex.forEach(function (e) { if (e.uni) uniNames[exName(e)] = 1; }); });
+    P.SESSIONS.forEach(function (s) { s.ex.forEach(function (e) { if (e.uni) uniNames[exName(e, s.key)] = 1; }); });
     var gapRows = Object.keys(uniNames).map(function (nm) {
       var last = lastSetsFor(nm, DB.active ? DB.active.sid : null); if (!last) return '';
       var Ls = last.filter(function (s) { return s.side === 'L'; }), Rs = last.filter(function (s) { return s.side === 'R'; }), worst = 0;
@@ -916,7 +948,7 @@
         var d = JSON.parse(rd.result);
         if (!d || d.v !== 1 || !Array.isArray(d.sets) || !Array.isArray(d.sessions)) throw new Error('bad');
         if (!confirm('Replace everything on this phone with this backup (' + d.sets.length + ' sets, ' + d.sessions.length + ' sessions)?')) return;
-        DB = d; var f = fresh(); for (var k in f) if (!(k in DB)) DB[k] = f[k];
+        DB = normalize(d); remapExercises(); migrateSwaps();
         save(); UI.screen = null; UI.tab = 'today'; UI.check = UI.body = UI.cardio = null; toast('Backup restored');
       } catch (e) { toast('That file is not a backup from this app.'); }
     };
@@ -946,8 +978,8 @@
     'swap-toggle': function () { UI.swapOpen = !UI.swapOpen; },
     'swap-pick': function (v) {
       var a = DB.active, ex = getSession(a.key).ex[a.exIdx];
-      if (exSets(a, a.exIdx).length && exName(ex) !== v && !confirm('Sets already logged for this exercise stay under ' + exName(ex) + '. Swap anyway?')) return;
-      if (v === ex.n) delete DB.swaps[ex.n]; else DB.swaps[ex.n] = v;
+      if (exSets(a, a.exIdx).length && exName(ex, a.key) !== v && !confirm('Sets already logged for this exercise stay under ' + exName(ex, a.key) + '. Swap anyway?')) return;
+      if (v === ex.n) delete DB.swaps[a.key + '|' + ex.n]; else DB.swaps[a.key + '|' + ex.n] = v;
       UI.swapOpen = false; var adv = advise(ex, a.wk, a.key, a.sid); if (!exSets(a, a.exIdx).length) { a.w = adv.w; a.r = adv.r; }
       save(); UI.toast = v === ex.n ? 'Back to ' + v : 'Swapped to ' + v; setTimeout(function () { UI.toast = ''; render(); }, 2200);
     },
@@ -978,9 +1010,9 @@
       if (!confirm('Delete this session and all its sets? The week counter does not move back.')) return;
       DB.sets = DB.sets.filter(function (s) { return s.sid !== v; }); DB.sessions = DB.sessions.filter(function (s) { return s.id !== v; }); UI.screen = null; UI.tab = 'progress'; save();
     },
-    'c-step-sleep': function (v, el) { stepVal(UI.check, 'sleep', +el.dataset.d, 0.5, 0, 14); },
-    'c-step-hr': function (v, el) { stepVal(UI.check, 'hr', +el.dataset.d, 1, 30, 150); },
-    'c-step-bw': function (v, el) { stepVal(UI.check, 'bw', +el.dataset.d, 0.2, 50, 400); },
+    'c-step-sleep': function (v, el) { stepVal(UI.check, 'sleep', +el.dataset.d, 0.5, 0, 14); UI.check._new_sleep = false; },
+    'c-step-hr': function (v, el) { stepVal(UI.check, 'hr', +el.dataset.d, 1, 30, 150); UI.check._new_hr = false; },
+    'c-step-bw': function (v, el) { stepVal(UI.check, 'bw', +el.dataset.d, 0.2, 50, 400); UI.check._new_bw = false; },
     'c-step-protein': function (v, el) { stepVal(UI.check, 'protein', +el.dataset.d, 5, 0, 400); UI.check._p0 = 1; },
     'p-add': function (v) {
       var t = today(), c = checkOn(t);
@@ -1029,13 +1061,13 @@
   root.addEventListener('change', function (e) {
     var el = e.target, f = el.dataset && el.dataset.f; if (!f) return;
     var v = el.value, n = parseFloat(v);
-    if (f === 'restore') { if (el.files && el.files[0]) doRestore(el.files[0]); return; }
+    if (f === 'restore') { if (el.files && el.files[0]) doRestore(el.files[0]); el.value = ''; return; }
     if (f === 'nutri') {
       if (el.files && el.files[0]) { var rd = new FileReader(); rd.onload = function () { try { UI.nutriMsg = importNutrition(rd.result); } catch (err) { UI.nutriMsg = 'That file doesn\u2019t look like a Cronometer daily nutrition export. It needs Date and Energy (kcal) columns.'; } render(); }; rd.readAsText(el.files[0]); }
       el.value = ''; return;
     }
     if (f === 'w' || f === 'r') { if (!isNaN(n) && n >= 0) { DB.active[f] = f === 'r' ? Math.round(n) : n; save(); } render(); return; }
-    if (f.indexOf('c-') === 0) { var k = f.slice(2); if (k === 'note') UI.check.note = v; else if (!isNaN(n)) { UI.check[k] = n; if (k === 'protein') UI.check._p0 = 1; } render(); return; }
+    if (f.indexOf('c-') === 0) { var k = f.slice(2); if (k === 'note') UI.check.note = v; else if (!isNaN(n)) { UI.check[k] = n; UI.check['_new_' + k] = false; if (k === 'protein') UI.check._p0 = 1; } render(); return; }
     if (f.indexOf('b-') === 0) { var kb = f.slice(2); if (kb === 'note') UI.body.note = v; else if (!isNaN(n)) UI.body[kb] = n; render(); return; }
     if (f.indexOf('k-') === 0) { var kk = f.slice(2); if (kk === 'note' || kk === 'intervals' || kk === 'hr') UI.cardio[kk] = v; else if (!isNaN(n)) UI.cardio[kk] = n; render(); return; }
     if (f === 's-start') { if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { DB.settings.start = v; save(); } render(); return; }
