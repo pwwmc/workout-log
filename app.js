@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.10';
+  var VERSION = '1.2.11';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -461,8 +461,8 @@
   }
 
   /* Ramp-up (warm-up) sets for an exercise, shown before its first working set. */
-  function warmSetsHtml(ex, adv, r, wk, u) {
-    var swapped = !!DB.swaps[ex.n];
+  function warmSetsHtml(ex, adv, r, wk, u, key) {
+    var swapped = !!swapOf(ex, key);
     if (ex.warmTxt && !swapped) return '<div class="warmsets"><div class="label">Warm-up for this exercise</div><div>' + esc(ex.warmTxt) + '</div></div>';
     if (!ex.ramp) return '';
     var list = P.ramp(ex, adv.w, wk, wk === 12 && ex.test && r.sets === 1);
@@ -494,7 +494,7 @@
       (swappedEx ? '<div class="small">Swapped in for ' + esc(ex.n) + ' in ' + esc(sess.name) + ' only. Logged under its own name.</div>' : '') +
       '<div class="cue">' + esc(swappedEx ? 'Same purpose as ' + ex.n + '. Use the usual technique for this exercise.' : ex.cue) + '</div>' +
       (r.note ? '<div class="note info">' + esc(r.note) + '</div>' : '') +
-      warmSetsHtml(ex, adv, r, a.wk, u) +
+      warmSetsHtml(ex, adv, r, a.wk, u, a.key) +
       (adv.kind !== 'first' || !sets.length ? '<div class="small"><b>Suggestion:</b> ' + esc(ex.unit === 'bw' ? 'Reps as prescribed.' : num(adv.w) + ' ' + (ex.invert ? 'lb assistance' : u) + '. ' + adv.why) + '</div>' : '') +
       '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" data-a="swap-toggle">' + (UI.swapOpen ? 'Close swap list' : 'Swap exercise') + '</button></div>';
     if (UI.swapOpen) {
