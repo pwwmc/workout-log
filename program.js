@@ -46,7 +46,7 @@ var PROGRAM = (function () {
       S({ n: 'Suitcase carry', role: 'core', uni: true, dist: true, p1: [3, 30, 30], p2: [3, 30, 30], rest: 60, restTxt: '60 s', step: 5, startW: 40, wLabel: 'DB or bell (lb)', cue: 'One heavy DB or bell, walk tall without leaning, 30 m per hand. Note if one side is harder.', alts: ['Farmer carry'] })
     ] },
     { key: 'UB', name: 'Upper B', focus: 'Moderate: lats, side delts, arms', day: 4, mins: '75–85 min', ex: [
-      S({ n: 'Landmine rotation (rainbow)', warmTxt: 'Empty bar 1 × 4 each side, slow, to groove the hip turn.', role: 'power', uni: true, care: true, pt: true, p1: [3, 4, 4], p2: [3, 4, 4], effTxt: 'Moderately heavy, RIR 2, hips drive the turn', rest: 30, restTxt: '30 s, then the woodchop', step: 5, inc: 5, startW: 10, wLabel: 'Plates on the bar (lb)', cue: 'Contrast pair, part 1. Barbell end wedged in a corner. Arms straight, rotate the bar from hip to hip by turning the hips and pivoting the back foot. Moderately heavy, about 2 reps in reserve. Left side first.', alts: ['Half-kneeling cable chop (heavier)'] }),
+      S({ n: 'Landmine rotation (rainbow)', warmTxt: 'Empty bar 1 × 4 each side, slow, to groove the hip turn.', role: 'power', uni: true, care: true, pt: true, p1: [3, 4, 4], p2: [3, 4, 4], effTxt: 'Moderately heavy, RIR 2, hips drive the turn', rest: 30, restTxt: '30 s, then the woodchop', step: 5, inc: 5, startW: 10, wLabel: 'Plates on the bar (lb)', cue: 'Contrast pair, part 1. Barbell end wedged in a corner. Arms straight, rotate the bar from hip to hip by turning the hips and pivoting the back foot. Moderately heavy, about 2 reps in reserve. Left side first.', alts: ['Standing cable rotation (heavier)'] }),
       S({ n: 'Explosive cable woodchop', warmTxt: 'Covered by the landmine rotation warm-up. Do the first round at about 80% speed.', role: 'power', uni: true, care: true, pt: true, p1: [3, 5, 5], p2: [3, 5, 5], effTxt: 'Light (30–40% of a slow chop), max-speed pull, 2 s return', rest: 90, restTxt: '90 s, then the next round', step: 2.5, inc: 0, startW: 15, cue: 'Contrast pair, part 2: start 30 s after the landmine rotation. Low to high across the body, pull as fast as you can from the hips, take 2 s to return. Light: about 30–40% of a slow chop. Left side first.', alts: ['Band woodchop, fast'] }),
       S({ n: 'Speed step-up', warmTxt: '2 easy reps each leg at half speed.', role: 'power', uni: true, p1: [2, 4, 4], p2: [3, 4, 4], rest: 60, restTxt: '45–60 s', unit: 'bw', repsLabel: 'Reps (this leg)', cue: 'Knee-height box. Drive up fast through the whole foot, stand tall, step down under control. Left first.', alts: ['Box jump (low box)', 'Lateral bound (small)'] }),
       S({ n: 'Assisted pull-up', warmTxt: '1 × 6 with about 30 lb more assistance than your working weight.', role: 'main', day: 'M', care: true, invert: true, p1: [3, 10, 12], p2: [3, 8, 10], r1: [3, 2], r2: [2, 2], rest: 105, restTxt: '90–120 s', step: 5, startW: 70, wLabel: 'Assistance (lb, less is harder)', cue: 'Neutral or shoulder-width grip, full hang to chin over bar, no kipping. Moderate day for the lats.', alts: ['Wide neutral-grip pulldown'] }),
@@ -254,6 +254,7 @@ var PROGRAM = (function () {
       'Scap push-up (Upper B): hands on a bench, arms straight. Let the shoulder blades pinch together, then push the bench away to spread them. Arms stay straight.',
       'Single-leg standing calf raise (Lower A): ball of one foot on a step, dumbbell on the same side, rail in the other hand. 2 s pause at the bottom, full rise. Watch for: bouncing.',
       'Speed step-up (Lower B, Upper B): knee-height box, drive up fast through the whole foot, stand tall, step down slowly. Watch for: pushing off the back foot.',
+      'Standing cable rotation (Upper B alternative to the landmine rotation): stand side-on to a chest-height cable, arms straight, turn away from the stack by rotating the hips and upper back, 2 s back. Moderately heavy, about 2 reps in reserve. Watch for: twisting from the low back. Check with PT.',
       'Suitcase carry (Lower B): one heavy DB or bell, walk 30 m tall without leaning, then switch hands. Note if one side is harder.',
       'Every exercise also has its own cues: tap the exercise during a workout.'
     ] },
@@ -342,7 +343,7 @@ var PROGRAM = (function () {
       'Waist down 1–2 in.; shoulder-to-waist ratio up 0.03–0.06.',
       'Left/right arm gap and single-side lift gaps under 10%.',
       'Main lifts back to about 90–100% of 2025 bests (hack squat sets a new baseline).',
-      'Broad jump up and landmine rotation speed test faster by 5–10%.',
+      'Landmine rotation speed test faster by 5–10%.',
       'Shoulder pain 3/10 or lower.'
     ] }
 
