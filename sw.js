@@ -1,5 +1,5 @@
 /* Offline cache. Bump VERSION on every release so phones pick up the update. */
-const VERSION = 'v1.2.7';
+const VERSION = 'v1.2.9';
 const CACHE = 'workout-log-' + VERSION;
 const FILES = [
   './', 'index.html', 'styles.css', 'program.js', 'app.js', 'manifest.webmanifest',
@@ -8,7 +8,8 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  /* cache: 'reload' skips the browser's HTTP cache, so a new release never stores an older copy of a file. */
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', (e) => {

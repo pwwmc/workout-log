@@ -210,10 +210,10 @@ var PROGRAM = (function () {
       'Working weights, weekly volume and deload timing get checked at the Dec 12 review against your first two weeks of data.'
     ] },
     { id: 'week', title: 'Weekly schedule', lines: [
-      'Sun: Lower A, 75–85 min.',
+      'Sun: Lower A, 80–90 min.',
       'Mon: Upper A, 75–85 min.',
-      'Tue: zone 2 walk or incline treadmill 40–45 min + 10 min mobility.',
-      'Wed: Lower B, 70–80 min.',
+      'Tue: zone 2 walk, incline treadmill, elliptical or stair machine 40–45 min + 10 min mobility.',
+      'Wed: Lower B, 75–85 min.',
       'Thu: Upper B, 75–85 min.',
       'Fri: boxing conditioning. 10–12 min footwork, then intervals on bike, elliptical or rower from week 3, then a 15 min zone 2 walk (or elliptical). Weeks 1–2 and deloads: footwork + 30 min zone 2 walk.',
       'Sat: off. Optional easy zone 2 walk 30–45 min. Weekly review and export.',
@@ -292,7 +292,7 @@ var PROGRAM = (function () {
       'Missed 1 week: pick up where you left off at the same loads.',
       'Missed 2–3 weeks: repeat the last week you finished, loads down about 10% and one set fewer. The app offers this when you come back.',
       'Missed 4 weeks or more: redo the two re-entry weeks.',
-      'Swap an exercise: tap Swap exercise and pick an alternative of the same purpose. The swap stays until you switch back.',
+      'Swap an exercise: tap Swap exercise and pick an alternative of the same purpose. The swap applies only to that session (for example, Lower A) and stays until you switch back. A swapped exercise shows SWAP on Today.',
       'A swap is logged under its own name, with its own history and loads, so the original lift keeps its progress.',
       'Keep the main lifts the same in the 2 weeks before a retest so the results compare.'
     ] },
