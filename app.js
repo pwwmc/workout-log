@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.9';
+  var VERSION = '1.2.10';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -98,6 +98,16 @@
   function num(n) { return String(Math.round(n * 100) / 100); }
   function fix1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
   function fix2(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+  /* v1.2.10: blank stays blank. Show a hint, never save it. */
+  function blank(v) { return v == null || v === ''; }
+  function f1(v) { return blank(v) ? '' : fix1(v); }
+  function f2(v) { return blank(v) ? '' : fix2(v); }
+  /* v1.2.10: workouts open longer than this ask for the actual time at finish. */
+  var LONG_MIN = 90;
+  function setTime(s) { return s.t || parseInt(String(s.id).slice(0, 8), 36) || null; }
+  function fmtMin(m) { return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; }
+  function sessMin(x) { return x.min != null ? x.min : (x.endedAt && x.startedAt ? Math.max(1, Math.round((x.endedAt - x.startedAt) / 60000)) : null); }
+  function isFullCheck(c) { return !!c && (c.full || c.sleep != null || c.hr != null || c.ready != null || c.sore != null || c.pain != null); }
   function mmss(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + pad(s % 60); }
   function roundStep(x, st) { return Math.max(0, Math.round(x / st) * st); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -194,7 +204,7 @@
     var mine = exSets(a, a.exIdx);
     var setNo = mine.filter(function (s) { return !ex.uni || s.side === a.side; }).length + 1;
     DB.sets.push({ id: uid(), sid: a.sid, date: a.date, wk: a.wk, key: a.key, exi: a.exIdx, ex: exName(ex, a.key), orig: ex.n, side: ex.uni ? a.side : 'Both', setNo: setNo,
-      w: ex.unit === 'bw' ? 0 : a.w, r: a.r, rir: a.rir, rpe: a.rir == null ? null : 10 - a.rir, pain: a.pain, bw: ex.unit === 'bw', unit: ex.unit, dist: !!ex.dist, extra: UI.extra || false, rxSets: r.sets, rxHi: r.hi, rxLo: r.lo, rxRir: r.rir ? r.rir[1] : null });
+      w: ex.unit === 'bw' ? 0 : a.w, r: a.r, rir: a.rir, rpe: a.rir == null ? null : 10 - a.rir, pain: a.pain, bw: ex.unit === 'bw', unit: ex.unit, dist: !!ex.dist, extra: UI.extra || false, rxSets: r.sets, rxHi: r.hi, rxLo: r.lo, rxRir: r.rir ? r.rir[1] : null, t: Date.now() });
     if (ex.uni) a.side = a.side === 'L' ? 'R' : 'L';
     a.rir = null; a.pain = null;
     a.timerTotal = ex.rest; a.timerEnd = Date.now() + ex.rest * 1000; a.restDone = false;
@@ -211,8 +221,15 @@
     var a = DB.active;
     if (!a) { var key = currentKey(); a = ensureActive(key); }
     var sets = sessSets(a.sid);
+    var el = Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)), min = el, adj = false;
+    if (el > LONG_MIN) {
+      if (blank(UI.finMin) || !(UI.finMin > 0)) { toast('Enter how long you actually trained'); return; }
+      min = Math.round(UI.finMin); adj = min !== el;
+    }
     if (!sets.length && !confirm('No sets logged. Mark this session as done anyway?')) return;
-    DB.sessions.push({ id: a.sid, wk: a.wk, key: a.key, date: a.date, startedAt: a.startedAt, endedAt: Date.now(), light: !!(DB.lighten && DB.lighten.wk === a.wk) });
+    /* v1.2.10: endedAt = start + actual minutes, so a forgotten Finish doesn't record hours of gym time. */
+    DB.sessions.push({ id: a.sid, wk: a.wk, key: a.key, date: a.date, startedAt: a.startedAt, endedAt: adj ? a.startedAt + min * 60000 : Date.now(), min: min, minAdjusted: adj || undefined, light: !!(DB.lighten && DB.lighten.wk === a.wk) });
+    UI.finMin = null;
     if (a.wk === DB.pos.wk && DB.pos.done.indexOf(a.key) < 0) DB.pos.done.push(a.key);
     if (DB.pos.done.length >= 4) {
       if (DB.lighten && DB.lighten.wk === DB.pos.wk) DB.lighten = null;
@@ -280,10 +297,10 @@
   }
   function nums(a, b) { var o = []; for (var i = a; i <= b; i++) o.push({ v: i, l: String(i) }); return o; }
   function painTone(n) { return n >= 6 ? '#991B1B' : (n >= 4 ? '#C2410C' : '#1D4ED8'); }
-  function stepper(label, value, field, act, sm, inputmode) {
+  function stepper(label, value, field, act, sm, inputmode, ph) {
     return '<div class="stack"><div class="label">' + esc(label) + '</div><div class="stepper' + (sm ? ' sm' : '') + '">' +
       '<button data-a="' + act + '" data-d="-1" aria-label="Decrease ' + esc(label) + '">−</button>' +
-      '<input type="text" inputmode="' + (inputmode || 'decimal') + '" data-f="' + field + '" value="' + esc(value) + '" aria-label="' + esc(label) + '">' +
+      '<input type="text" inputmode="' + (inputmode || 'decimal') + '" data-f="' + field + '" value="' + esc(value) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' aria-label="' + esc(label) + '">' +
       '<button data-a="' + act + '" data-d="1" aria-label="Increase ' + esc(label) + '">+</button></div></div>';
   }
   function lineChart(pts, opts) {
@@ -400,6 +417,7 @@
     if (DB.lighten && DB.lighten.wk === wk) h += '<div class="note info">This week runs about ' + Math.round((1 - DB.lighten.f) * 100) + '% lighter with one set fewer, after your break.</div>';
     h += breakBanner();
     if (a && a.date < today()) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' from ' + fmtDay(a.date) + ' was never finished, so it is still showing. Finish it to count it, or discard it to see today\u2019s session.</span><div class="grid2"><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button><button class="btn ghost" style="min-height:44px" data-a="choose">Discard…</button></div></div>';
+    if (a && a.date >= today() && Date.now() - a.startedAt > LONG_MIN * 60000) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' has been open ' + fmtMin(Math.round((Date.now() - a.startedAt) / 60000)) + '. If you\u2019re done, finish it now. You\u2019ll be asked for the actual time.</span><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button></div>';
     var ckT = calendarKey();
     if (!a && ckT && ckT !== key && DB.pos.done.indexOf(ckT) >= 0 && DB.sessions.some(function (x) { return x.key === ckT && x.date === today(); })) h += '<div class="note info">' + esc(getSession(ckT).name) + ' is done for today. This is your next session.</div>';
     if (exportDue()) h += '<div class="note warn row" style="gap:10px"><span class="grow">Weekly backup is due.</span><button class="btn ghost" style="min-height:44px" data-a="export">Export</button></div>';
@@ -560,10 +578,21 @@
         '<span class="' + (nx.kind === 'up' ? 'tag uni' : 'small') + '" style="font-weight:700;white-space:nowrap">' + esc(nextTxt) + '</span></div>' +
         '<span class="small">' + d + ' of ' + r.sets + ' sets · best ' + setTxt(ex, best, true) + '</span>' + gapTxt + '</div>';
     }).join('');
-    var mins = a ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : 0;
+    var mins = a ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : 0, long = mins > LONG_MIN, longCard = '';
+    if (long) {
+      var lastT = sets.reduce(function (m, s) { var t = setTime(s); return t && t > m ? t : m; }, 0);
+      var sug = lastT > a.startedAt ? Math.round((lastT - a.startedAt) / 60000) + 5 : null;
+      if (sug != null && sug >= mins) sug = null;
+      UI._finSug = sug || 75;
+      longCard = '<div class="note warn stack" style="gap:10px"><span>This session has been open ' + fmtMin(mins) + '. If you forgot to tap Finish, enter how long you actually trained. Only that time is saved.</span>' +
+        stepper('Actual workout time (minutes)', blank(UI.finMin) ? '' : String(UI.finMin), 'fin-min', 'fin-step', true, 'numeric', sug ? String(sug) : '75') +
+        '<div class="grid2">' + (sug ? '<button class="btn ghost" style="min-height:44px" data-a="fin-set" data-v="' + sug + '">Last set + 5 min: ' + sug + '</button>' : '') +
+        '<button class="btn ghost" style="min-height:44px" data-a="fin-set" data-v="' + mins + '">It really was ' + fmtMin(mins) + '</button></div></div>';
+      if (!blank(UI.finMin)) mins = Math.round(UI.finMin);
+    }
     var h = '<div class="topbar"><button class="back" data-a="back">' + IC.back + 'Back</button></div><div class="scroll">' +
       '<div class="stack" style="gap:4px"><div class="kicker">' + fmtDay(today()) + ' · ' + esc(sess.name) + ' · Week ' + wk + '</div><h1 class="h1">Finish session</h1></div>' +
-      '<div class="grid2">' + [['Time', mins ? mins + ' min' : '–'], ['Exercises', doneEx + ' of ' + sess.ex.length], ['Volume (lb)', Math.round(volume).toLocaleString('en-US')], ['Max shoulder pain', maxPain == null ? '–' : maxPain + ' / 10']]
+      longCard + '<div class="grid2">' + [['Time', mins ? (long && blank(UI.finMin) ? '?' : fmtMin(mins)) : '–'], ['Exercises', doneEx + ' of ' + sess.ex.length], ['Volume (lb)', Math.round(volume).toLocaleString('en-US')], ['Max shoulder pain', maxPain == null ? '–' : maxPain + ' / 10']]
         .map(function (s) { return '<div class="stat"><span class="label">' + s[0] + '</span><span class="v">' + s[1] + '</span></div>'; }).join('') + '</div>' +
       '<h2 class="h2">Next time</h2><div class="card list">' + rows + '</div>' +
       '<div class="small">Top of the rep range on every set at target effort adds weight next time.</div>' +
@@ -581,21 +610,25 @@
   }
   function renderCheck() {
     if (!UI.check) {
-      var t = today(), ex = DB.checks.filter(function (c) { return c.date === t; })[0], prev = lastOf(DB.checks);
-      var base = { date: t, sleep: prev && prev.sleep != null ? prev.sleep : 7.5, hr: prev && prev.hr ? prev.hr : 60, bw: lastBw() || 172, ready: null, sore: null, pain: null, pt: false, protein: 0, note: '' };
-      UI.check = ex ? JSON.parse(JSON.stringify(ex)) : base;
-      ['sleep', 'hr', 'bw'].forEach(function (k) { if (!ex || UI.check[k] == null || UI.check[k] === '') { UI.check[k] = base[k]; UI.check['_new_' + k] = true; } });
+      var t = UI.checkDate || today(), ex = checkOn(t), before = DB.checks.filter(function (c) { return c.date < t; });
+      var lastV = function (k) { for (var i = before.length - 1; i >= 0; i--) if (!blank(before[i][k])) return before[i][k]; return null; };
+      /* Sleep, HR and weight start blank. The last value (or a typical one) is only a hint: it is never saved unless entered. */
+      UI.check = ex ? JSON.parse(JSON.stringify(ex)) : { date: t, sleep: null, hr: null, bw: null, ready: null, sore: null, pain: null, pt: false, protein: 0, note: '' };
+      ['sleep', 'hr', 'bw'].forEach(function (k) { if (UI.check[k] === '') UI.check[k] = null; });
+      UI.check._hint = { sleep: lastV('sleep') != null ? lastV('sleep') : 7.5, hr: lastV('hr') || 60, bw: lastV('bw') || 172 };
       if (UI.check.protein == null) UI.check.protein = 0;
-      UI.check.isEdit = !!ex && ex.sleep != null;
+      UI.check.isEdit = isFullCheck(ex);
     }
-    var c = UI.check, b = baseHR();
-    var h = '<div class="scroll" style="gap:18px"><div class="stack" style="gap:4px"><div class="kicker">' + fmtDay(c.date) + (c.isEdit ? ' · already saved, editing' : '') + '</div><h1 class="h1">Daily check</h1></div>';
-    h += stepper('Sleep (hours)', fix1(c.sleep), 'c-sleep', 'c-step-sleep', true);
-    h += stepper('Resting heart rate (bpm)' + (b ? ' · baseline ' + b : ''), String(c.hr), 'c-hr', 'c-step-hr', true, 'numeric');
-    if (b && c.hr >= b + 5) h += '<div class="note warn">5 or more above baseline. If this lasts a week with low readiness, deload early.</div>';
-    h += stepper('Body weight (lb) · after the bathroom, before eating', fix1(c.bw), 'c-bw', 'c-step-bw', true);
-    if (c._new_bw || c._new_hr) h += '<div class="small">' + (c._new_bw && c._new_hr ? 'Weight and heart rate are' : c._new_bw ? 'Weight is' : 'Heart rate is') + ' carried over from your last check-in. Update ' + (c._new_bw && c._new_hr ? 'them' : 'it') + ' before saving.</div>';
-    h += stepper('Protein so far today (g) · target ' + N.protein[0] + '–' + N.protein[1], String(Math.round(c.protein || 0)), 'c-protein', 'c-step-protein', true, 'numeric');
+    var c = UI.check, b = baseHR(), hn = c._hint || {};
+    var past = c.date !== today();
+    var h = '<div class="scroll" style="gap:18px"><div class="stack" style="gap:4px"><div class="kicker">' + fmtDay(c.date) + (c.isEdit ? ' · already saved, editing' : '') + '</div><h1 class="h1">Daily check</h1>' +
+      '<div class="small">Blank fields are saved as blank. Tap − or + once to start from the grey hint, or type a value.</div>' +
+      (past ? '<button class="btn link" style="align-self:flex-start;padding:0;min-height:36px" data-a="c-today">Back to today</button>' : '') + '</div>';
+    h += stepper('Sleep (hours)', f1(c.sleep), 'c-sleep', 'c-step-sleep', true, null, fix1(hn.sleep));
+    h += stepper('Resting heart rate (bpm)' + (b ? ' · baseline ' + b : ''), blank(c.hr) ? '' : String(c.hr), 'c-hr', 'c-step-hr', true, 'numeric', String(hn.hr));
+    if (b && !blank(c.hr) && c.hr >= b + 5) h += '<div class="note warn">5 or more above baseline. If this lasts a week with low readiness, deload early.</div>';
+    h += stepper('Body weight (lb) · after the bathroom, before eating', f1(c.bw), 'c-bw', 'c-step-bw', true, null, fix1(hn.bw));
+    h += stepper('Protein ' + (past ? 'that day' : 'so far today') + ' (g) · target ' + N.protein[0] + '–' + N.protein[1], String(Math.round(c.protein || 0)), 'c-protein', 'c-step-protein', true, 'numeric');
     h += '<div class="stack"><label class="label" for="csteps">Steps yesterday (optional) · target ' + N.steps[0].toLocaleString('en-US') + '–' + N.steps[1].toLocaleString('en-US') + '</label><input id="csteps" class="field" type="text" inputmode="numeric" data-f="c-steps" value="' + (c.steps ? c.steps : '') + '" placeholder="From your phone\u2019s step count"></div>';
     h += '<div class="stack"><div class="label">Readiness · 1 = drained, 5 = ready to go</div>' + chipRow(nums(1, 5), 5, c.ready, 'c-ready') + '</div>';
     h += '<div class="stack"><div class="label">Soreness · 1 = none, 5 = very sore</div>' + chipRow(nums(1, 5), 5, c.sore, 'c-sore') + '</div>';
@@ -603,8 +636,8 @@
     h += '<div class="stack"><div class="label">PT exercises done today</div><div class="grid2"><button class="chip' + (c.pt ? ' on' : '') + '" style="' + (c.pt ? 'background:#1D4ED8;border-color:#1D4ED8' : '') + '" data-a="c-pt" data-v="1">Yes</button><button class="chip' + (!c.pt ? ' on' : '') + '" style="' + (!c.pt ? 'background:#1D4ED8;border-color:#1D4ED8' : '') + '" data-a="c-pt" data-v="0">Not yet</button></div></div>';
     h += '<div class="stack"><label class="label" for="cnote">Notes (optional)</label><textarea id="cnote" data-f="c-note" placeholder="Slept badly, knee stiff, etc.">' + esc(c.note) + '</textarea></div>';
     h += '<button class="btn primary" data-a="c-save">' + (c.isEdit ? 'Update check-in' : 'Save check-in') + '</button>';
-    var recent = DB.checks.slice(-5).reverse();
-    if (recent.length) h += '<h2 class="h2">Recent</h2><div class="card list">' + recent.map(function (x) { return '<div class="li small"><b>' + fmtShort(x.date) + '</b>' + (x.sleep != null ? ' · sleep ' + fix1(x.sleep) + ' h' : '') + (x.hr ? ' · HR ' + x.hr : '') + (x.bw ? ' · ' + fix1(x.bw) + ' lb' : '') + (x.protein ? ' · protein ' + Math.round(x.protein) + ' g' : '') + (x.steps ? ' · ' + Math.round(x.steps).toLocaleString('en-US') + ' steps' : '') + (x.ready ? ' · ready ' + x.ready : '') + (x.pain != null ? ' · shoulder ' + x.pain : '') + '</div>'; }).join('') + '</div>';
+    var recent = DB.checks.slice(-7).reverse();
+    if (recent.length) h += '<h2 class="h2">Recent</h2><div class="small">Tap a day to correct it. Clear a field to make it blank.</div><div class="card list">' + recent.map(function (x) { return '<button class="li small" style="display:block;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit" data-a="c-edit" data-v="' + x.date + '"><b>' + fmtShort(x.date) + '</b>' + (x.sleep != null ? ' · sleep ' + fix1(x.sleep) + ' h' : '') + (x.hr ? ' · HR ' + x.hr : '') + (x.bw ? ' · ' + fix1(x.bw) + ' lb' : '') + (x.protein ? ' · protein ' + Math.round(x.protein) + ' g' : '') + (x.steps ? ' · ' + Math.round(x.steps).toLocaleString('en-US') + ' steps' : '') + (x.ready ? ' · ready ' + x.ready : '') + (x.pain != null ? ' · shoulder ' + x.pain : '') + '</button>'; }).join('') + '</div>';
     return h + '</div>';
   }
 
@@ -622,27 +655,27 @@
   function renderBody() {
     if (!UI.body) {
       var prev = lastOf(DB.body);
-      UI.body = { waist: 32, shoulders: 48, hips: 39, armL: 14.5, armR: 14.75, thighL: 22, thighR: 22, calfL: 15, calfR: 15, note: '' };
-      if (prev) BODY_KEYS.forEach(function (k) { if (prev[k] != null) UI.body[k] = prev[k]; });
-      UI.body.date = today(); UI.body.note = '';
+      /* v1.2.10: every field starts blank; last time's value (or a typical one) is only a hint. */
+      UI.body = { date: today(), note: '', _hint: { waist: 32, shoulders: 48, hips: 39, armL: 14.5, armR: 14.75, thighL: 22, thighR: 22, calfL: 15, calfR: 15 } };
+      BODY_KEYS.forEach(function (k) { UI.body[k] = null; if (prev && !blank(prev[k])) UI.body._hint[k] = prev[k]; });
     }
     var b = UI.body, prev = lastOf(DB.body);
     var h = '<div class="scroll"><div class="stack" style="gap:4px"><div class="kicker">Once a month · inches · morning, before eating</div><h1 class="h1">Body measurements</h1>' +
-      (prev ? '<div class="small">Last measured ' + fmtDay(prev.date) + (daysBetween(prev.date, today()) < P.MEASURE_DAYS - 2 ? '. Next due around ' + fmtShort(addDays(prev.date, P.MEASURE_DAYS)) + '.' : '. Due now.') + ' Values start from last time.</div>' : '<div class="small">Values below are placeholders. Set each one, then save.</div>') + '<button class="btn link" style="align-self:flex-start;padding:0;min-height:36px" data-a="how-measure">How to measure</button></div>';
+      (prev ? '<div class="small">Last measured ' + fmtDay(prev.date) + (daysBetween(prev.date, today()) < P.MEASURE_DAYS - 2 ? '. Next due around ' + fmtShort(addDays(prev.date, P.MEASURE_DAYS)) + '.' : '. Due now.') + ' Grey hints are last time\u2019s values.</div>' : '') + '<div class="small">Fields start blank and only what you enter is saved. Tap − or + once to start from the hint.</div>' + '<button class="btn link" style="align-self:flex-start;padding:0;min-height:36px" data-a="how-measure">How to measure</button></div>';
     var rt = bodyRatios(b), r2 = function (v) { return v == null ? '–' : v.toFixed(2); };
     h += '<div class="grid2"><div class="stat dark"><span class="label">Shoulder : waist</span><span class="v">' + r2(rt.sw) + '</span><span class="small">Goal: up 0.03–0.06 by wk 12</span></div>' +
       '<div class="stat dark"><span class="label">Waist : hip</span><span class="v">' + r2(rt.wh) + '</span><span class="small">Goal: under 0.90, lower is better</span></div>' +
       '<div class="stat dark"><span class="label">Calf : arm</span><span class="v">' + r2(rt.ca) + '</span><span class="small">Classic ideal: about 1.00</span></div>' +
       '<div class="stat dark"><span class="label">Largest L/R gap</span><span class="v">' + (function () { var m = null, n = ''; rt.gaps.forEach(function (g) { if (g[1] != null && (m == null || g[1] > m)) { m = g[1]; n = g[0]; } }); return m == null ? '–' : m.toFixed(1) + '%</span><span class="small">' + n + ' · goal under 10%'; })() + '</span></div></div>' +
-      (prev && prev.waist ? '<div class="small">Waist ' + (b.waist - prev.waist >= 0 ? '+' : '') + fix2(b.waist - prev.waist) + ' in vs last time.</div>' : '');
-    BODY_SINGLE.forEach(function (f) { h += stepper(f[1], fix2(b[f[0]]), 'b-' + f[0], 'b-step-' + f[0], true); });
+      (prev && prev.waist && !blank(b.waist) ? '<div class="small">Waist ' + (b.waist - prev.waist >= 0 ? '+' : '') + fix2(b.waist - prev.waist) + ' in vs last time.</div>' : '');
+    BODY_SINGLE.forEach(function (f) { h += stepper(f[1], f2(b[f[0]]), 'b-' + f[0], 'b-step-' + f[0], true, null, fix2(b._hint[f[0]])); });
     BODY_PAIR.forEach(function (f) {
-      var L = b[f[0] + 'L'], R = b[f[0] + 'R'], g = sizeGap(L, R) || 0;
-      h += '<div class="stack"><div class="row" style="justify-content:space-between"><span class="label">' + f[1] + '</span><span class="gap">Gap ' + g.toFixed(1) + '%</span></div><div class="grid2">' +
+      var L = b[f[0] + 'L'], R = b[f[0] + 'R'], g = sizeGap(L, R);
+      h += '<div class="stack"><div class="row" style="justify-content:space-between"><span class="label">' + f[1] + '</span><span class="gap">Gap ' + (g == null ? '–' : g.toFixed(1) + '%') + '</span></div><div class="grid2">' +
         ['L', 'R'].map(function (sd) {
           var k = f[0] + sd;
           return '<div class="pairbox"><button data-a="b-step-' + k + '" data-d="-1" aria-label="Decrease ' + f[1] + ' ' + (sd === 'L' ? 'left' : 'right') + '">−</button><span class="pv"><span>' + (sd === 'L' ? 'LEFT' : 'RIGHT') + '</span>' +
-            '<input type="text" inputmode="decimal" data-f="b-' + k + '" value="' + fix2(b[k]) + '" aria-label="' + f[1] + ' ' + (sd === 'L' ? 'left' : 'right') + '"></span><button data-a="b-step-' + k + '" data-d="1" aria-label="Increase ' + f[1] + ' ' + (sd === 'L' ? 'left' : 'right') + '">+</button></div>';
+            '<input type="text" inputmode="decimal" data-f="b-' + k + '" value="' + f2(b[k]) + '" placeholder="' + fix2(b._hint[k]) + '" aria-label="' + f[1] + ' ' + (sd === 'L' ? 'left' : 'right') + '"></span><button data-a="b-step-' + k + '" data-d="1" aria-label="Increase ' + f[1] + ' ' + (sd === 'L' ? 'left' : 'right') + '">+</button></div>';
         }).join('') + '</div></div>';
     });
     h += '<div class="stack"><label class="label" for="bnote">Notes (optional)</label><textarea id="bnote" data-f="b-note">' + esc(b.note) + '</textarea></div>';
@@ -652,14 +685,14 @@
 
   var CARDIO_TYPES = ['Walk (zone 2)', 'Incline treadmill', 'Elliptical (zone 2)', 'Stair machine (zone 2)', 'Footwork + intervals', 'Footwork + walk', 'Intervals (bike)', 'Intervals (elliptical)', 'Intervals (rower)', 'Other'];
   function renderCardio() {
-    if (!UI.cardio) UI.cardio = { date: today(), type: new Date().getDay() === 5 ? (DB.pos.wk >= 3 && P.INTERVALS[DB.pos.wk] ? 'Footwork + intervals' : 'Footwork + walk') : 'Walk (zone 2)', min: new Date().getDay() === 2 ? 45 : 40, dist: 2.0, hr: '', intervals: '', rpe: null, note: '' };
+    if (!UI.cardio) UI.cardio = { date: today(), type: new Date().getDay() === 5 ? (DB.pos.wk >= 3 && P.INTERVALS[DB.pos.wk] ? 'Footwork + intervals' : 'Footwork + walk') : 'Walk (zone 2)', min: null, dist: null, _hint: { min: new Date().getDay() === 2 ? 45 : 40, dist: 2.0 }, hr: '', intervals: '', rpe: null, note: '' };
     var c = UI.cardio, isInt = /Intervals|intervals/.test(c.type);
     if (isInt && !c.intervals) c.intervals = P.INTERVALS[DB.pos.wk] || '6 × 30 s';
     var h = '<div class="topbar"><button class="back" data-a="back">' + IC.back + 'Back</button></div><div class="scroll" style="gap:18px">' +
       '<div class="stack" style="gap:4px"><div class="kicker">' + fmtDay(c.date) + '</div><h1 class="h1">Log cardio</h1></div>' +
       '<div class="stack" style="gap:8px"><div class="label">Type</div>' + CARDIO_TYPES.map(function (t) { return '<button class="option' + (c.type === t ? ' on' : '') + '" data-a="k-type" data-v="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
-    h += stepper('Minutes', String(c.min), 'k-min', 'k-step-min', true, 'numeric');
-    h += stepper('Distance (miles, optional)', fix1(c.dist), 'k-dist', 'k-step-dist', true);
+    h += stepper('Minutes', blank(c.min) ? '' : String(c.min), 'k-min', 'k-step-min', true, 'numeric', String(c._hint.min));
+    h += stepper('Distance (miles, optional)', f1(c.dist), 'k-dist', 'k-step-dist', true, null, fix1(c._hint.dist));
     h += '<div class="stack"><label class="label" for="khr">Average heart rate (optional)</label><input id="khr" class="field" type="text" inputmode="numeric" data-f="k-hr" value="' + esc(c.hr) + '"></div>';
     if (isInt) h += '<div class="stack"><label class="label" for="kint">Intervals</label><input id="kint" class="field" type="text" data-f="k-intervals" value="' + esc(c.intervals) + '"><div class="small">Hard 30 s, easy 90 s. Zone 2 is about 100–120 bpm, or a pace where you can still talk.</div></div>';
     h += '<div class="stack"><div class="label">Effort (optional) · 1–10</div>' + chipRow(nums(1, 10), 5, c.rpe, 'k-rpe', null, true) + '</div>';
@@ -756,6 +789,9 @@
     var sess = getSession(s.key), sets = DB.sets.filter(function (x) { return x.sid === s.id; });
     var h = '<div class="topbar"><button class="back" data-a="back">' + IC.back + 'Progress</button></div><div class="scroll">' +
       '<div class="stack" style="gap:4px"><div class="kicker">' + fmtDay(s.date) + ' · week ' + s.wk + '</div><h1 class="h1">' + esc(sess.name) + '</h1></div>';
+    var dm = sessMin(s);
+    if (dm != null) h += '<div class="stack"><label class="label" for="dsmin">Workout time (minutes)' + (s.minAdjusted ? ' · corrected' : '') + '</label><input id="dsmin" class="field" type="text" inputmode="numeric" data-f="ds-min" value="' + dm + '">' +
+      (dm > LONG_MIN && !s.minAdjusted ? '<div class="note warn">Over ' + LONG_MIN + ' minutes. If Finish was tapped late, type the actual time.</div>' : '') + '</div>';
     var groups = {};
     sets.forEach(function (x) { (groups[x.exi] = groups[x.exi] || []).push(x); });
     Object.keys(groups).forEach(function (k) {
@@ -928,7 +964,7 @@
       log.push([s.date, s.wk, P.PHASES[s.wk] || '', getSession(s.key).name, s.ex, s.side, s.setNo, s.bw ? '' : s.w, s.r, s.rpe == null ? '' : s.rpe, s.pain == null ? '' : s.pain, n.join('; ')]);
     });
     var chk = [['Date', 'Week', 'Sleep (h)', 'Readiness (1-5)', 'Soreness (1-5)', 'Resting HR (bpm)', 'Shoulder AM (0-10)', 'Body weight (lb)', 'Protein (g)', 'Steps (yesterday)', 'Notes']];
-    DB.checks.forEach(function (c) { var full = c.sleep != null; chk.push([c.date, calWeek(c.date), full ? c.sleep : '', c.ready == null ? '' : c.ready, c.sore == null ? '' : c.sore, c.hr || '', c.pain == null ? '' : c.pain, c.bw || '', c.protein || '', c.steps || '', (full ? (c.pt ? 'PT done' : 'PT not done') : 'Protein only') + (c.note ? '; ' + c.note : '')]); });
+    DB.checks.forEach(function (c) { var full = isFullCheck(c); chk.push([c.date, calWeek(c.date), c.sleep == null ? '' : c.sleep, c.ready == null ? '' : c.ready, c.sore == null ? '' : c.sore, c.hr || '', c.pain == null ? '' : c.pain, c.bw || '', c.protein || '', c.steps || '', (full ? (c.pt ? 'PT done' : 'PT not done') : 'Protein only') + (c.note ? '; ' + c.note : '')]); });
     var body = [['Date', 'Week', 'Waist', 'Shoulders', 'Hips', 'Arm L', 'Arm R', 'Thigh L', 'Thigh R', 'Calf L', 'Calf R', 'Notes']];
     DB.body.forEach(function (b) { body.push([b.date, calWeek(b.date), b.waist, b.shoulders, b.hips, b.armL, b.armR, b.thighL, b.thighR, b.calfL, b.calfR, (b.chest ? 'Chest ' + b.chest + ' in. ' : '') + (b.note || '')]); }); /* chest: older records only, kept in Notes */
     var car = [['Date', 'Week', 'Type', 'Minutes', 'Distance (mi)', 'Avg HR', 'Intervals (e.g. 6x30s)', 'RPE (1-10)', 'Notes']];
@@ -972,9 +1008,11 @@
   }
 
   /* ---------- actions ---------- */
-  function stepVal(obj, k, d, st, min, max, dec) { var v = Math.round(((+obj[k] || 0) + d * st) * 100) / 100; if (min != null) v = Math.max(min, v); if (max != null) v = Math.min(max, v); obj[k] = v; }
+  function stepVal(obj, k, d, st, min, max, dec) {
+    if (blank(obj[k]) && obj._hint && !blank(obj._hint[k])) { obj[k] = obj._hint[k]; return; } /* first tap on a blank field fills the hint */
+    var v = Math.round(((+obj[k] || 0) + d * st) * 100) / 100; if (min != null) v = Math.max(min, v); if (max != null) v = Math.min(max, v); obj[k] = v; }
   var ACT = {
-    tab: function (v) { UI.tab = v; UI.screen = null; if (v === 'check') UI.check = null; if (v === 'body') UI.body = null; },
+    tab: function (v) { UI.tab = v; UI.screen = null; if (v === 'check') { UI.check = null; UI.checkDate = null; } if (v === 'body') UI.body = null; },
     settings: function () { UI.screen = 'settings'; },
     back: function () { if (UI.screen === 'detail') { UI.screen = null; UI.tab = 'progress'; } else { UI.screen = null; } UI.swapOpen = false; UI.extra = false; wake(false); },
     'open-ex': function (v) { openEx(+v); return true; },
@@ -1001,8 +1039,10 @@
     },
     'warm-open': function () { UI.warmOpen = !UI.warmOpen; },
     warm: function () { var key = currentKey(); if (DB.active && DB.active.key === key) { DB.active.warm = !DB.active.warm; save(); } else UI.warmPre = !UI.warmPre; },
-    'finish-open': function () { UI.screen = 'finish'; wake(false); },
+    'finish-open': function () { UI.screen = 'finish'; UI.finMin = null; wake(false); },
     finish: function () { finishSession(); return true; },
+    'fin-set': function (v) { UI.finMin = +v; },
+    'fin-step': function (v, el) { if (blank(UI.finMin)) UI.finMin = UI._finSug || 75; else UI.finMin = Math.max(5, Math.min(240, UI.finMin + 5 * +el.dataset.d)); },
     choose: function () { UI.sheet = 'choose'; },
     'choose-pick': function (v) { if (!DB.active) { UI.pick = v; DB.pickToday = { date: today(), key: v }; save(); } UI.sheet = null; },
     discard: function () { if (!confirm('Discard the session in progress and its logged sets?')) return; var sid = DB.active.sid; DB.sets = DB.sets.filter(function (s) { return s.sid !== sid; }); DB.active = null; UI.sheet = null; save(); },
@@ -1027,9 +1067,9 @@
       if (!confirm('Delete this session and all its sets? The week counter does not move back.')) return;
       DB.sets = DB.sets.filter(function (s) { return s.sid !== v; }); DB.sessions = DB.sessions.filter(function (s) { return s.id !== v; }); UI.screen = null; UI.tab = 'progress'; save();
     },
-    'c-step-sleep': function (v, el) { stepVal(UI.check, 'sleep', +el.dataset.d, 0.5, 0, 14); UI.check._new_sleep = false; },
-    'c-step-hr': function (v, el) { stepVal(UI.check, 'hr', +el.dataset.d, 1, 30, 150); UI.check._new_hr = false; },
-    'c-step-bw': function (v, el) { stepVal(UI.check, 'bw', +el.dataset.d, 0.2, 50, 400); UI.check._new_bw = false; },
+    'c-step-sleep': function (v, el) { stepVal(UI.check, 'sleep', +el.dataset.d, 0.5, 0, 14); },
+    'c-step-hr': function (v, el) { stepVal(UI.check, 'hr', +el.dataset.d, 1, 30, 150); },
+    'c-step-bw': function (v, el) { stepVal(UI.check, 'bw', +el.dataset.d, 0.2, 50, 400); },
     'c-step-protein': function (v, el) { stepVal(UI.check, 'protein', +el.dataset.d, 5, 0, 400); UI.check._p0 = 1; },
     'p-add': function (v) {
       var t = today(), c = checkOn(t);
@@ -1042,14 +1082,19 @@
     'c-sore': function (v) { UI.check.sore = UI.check.sore === +v ? null : +v; },
     'c-pain': function (v) { UI.check.pain = UI.check.pain === +v ? null : +v; },
     'c-pt': function (v) { UI.check.pt = v === '1'; },
+    'c-edit': function (v) { UI.checkDate = v; UI.check = null; window.scrollTo(0, 0); },
+    'c-today': function () { UI.checkDate = null; UI.check = null; },
     'c-save': function () {
-      var c = UI.check, old = checkOn(c.date), rec = { date: c.date, sleep: c.sleep, hr: c.hr, bw: c.bw, ready: c.ready, sore: c.sore, pain: c.pain, pt: c.pt, protein: c.protein || 0, steps: c.steps > 0 ? Math.round(c.steps) : '', note: c.note || '' };
+      var c = UI.check, old = checkOn(c.date), nz = function (v) { return blank(v) ? null : v; };
+      var rec = { date: c.date, full: true, sleep: nz(c.sleep), hr: nz(c.hr), bw: nz(c.bw), ready: c.ready, sore: c.sore, pain: c.pain, pt: c.pt, protein: c.protein || 0, steps: c.steps > 0 ? Math.round(c.steps) : '', note: c.note || '' };
       if (old && old.protein > (c.protein || 0) && c._p0 == null) rec.protein = old.protein;
       DB.checks = DB.checks.filter(function (x) { return x.date !== c.date; }); DB.checks.push(rec); DB.checks.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-      save(); UI.check = null; toast('Check-in saved'); return true;
+      save(); UI.check = null; UI.checkDate = null; toast('Check-in saved'); return true;
     },
     'b-save': function () {
-      var b = UI.body, rec = {}; ['date'].concat(BODY_KEYS, ['note']).forEach(function (k) { rec[k] = b[k]; });
+      var b = UI.body, rec = {};
+      if (BODY_KEYS.every(function (k) { return blank(b[k]); })) { toast('Enter at least one measurement'); return true; }
+      rec.date = b.date; BODY_KEYS.forEach(function (k) { rec[k] = blank(b[k]) ? null : b[k]; }); rec.note = b.note || '';
       DB.body = DB.body.filter(function (x) { return x.date !== b.date; }); DB.body.push(rec); DB.body.sort(function (a, c) { return a.date < c.date ? -1 : 1; });
       save(); UI.body = null; toast('Measurements saved'); return true;
     },
@@ -1059,6 +1104,7 @@
     'k-rpe': function (v) { UI.cardio.rpe = UI.cardio.rpe === +v ? null : +v; },
     'k-save': function () {
       var c = UI.cardio, isInt = /Intervals|intervals/.test(c.type);
+      if (blank(c.min) || !(c.min > 0)) { toast('Enter the minutes first'); return true; }
       DB.cardio.push({ date: c.date, type: c.type, min: c.min, dist: c.dist || '', hr: c.hr ? +c.hr : '', intervals: isInt ? c.intervals : '', rpe: c.rpe, note: c.note || '' });
       save(); UI.cardio = null; UI.screen = null; toast('Cardio saved'); return true;
     }
@@ -1084,9 +1130,11 @@
       el.value = ''; return;
     }
     if (f === 'w' || f === 'r') { if (!isNaN(n) && n >= 0) { DB.active[f] = f === 'r' ? Math.round(n) : n; save(); } render(); return; }
-    if (f.indexOf('c-') === 0) { var k = f.slice(2); if (k === 'note') UI.check.note = v; else if (!isNaN(n)) { UI.check[k] = n; UI.check['_new_' + k] = false; if (k === 'protein') UI.check._p0 = 1; } render(); return; }
-    if (f.indexOf('b-') === 0) { var kb = f.slice(2); if (kb === 'note') UI.body.note = v; else if (!isNaN(n)) UI.body[kb] = n; render(); return; }
-    if (f.indexOf('k-') === 0) { var kk = f.slice(2); if (kk === 'note' || kk === 'intervals' || kk === 'hr') UI.cardio[kk] = v; else if (!isNaN(n)) UI.cardio[kk] = n; render(); return; }
+    if (f.indexOf('c-') === 0) { var k = f.slice(2); if (k === 'note') UI.check.note = v; else if (!v.trim() && k !== 'protein') UI.check[k] = null; else if (!isNaN(n)) { UI.check[k] = n; if (k === 'protein') UI.check._p0 = 1; } render(); return; }
+    if (f.indexOf('b-') === 0) { var kb = f.slice(2); if (kb === 'note') UI.body.note = v; else if (!v.trim()) UI.body[kb] = null; else if (!isNaN(n)) UI.body[kb] = n; render(); return; }
+    if (f.indexOf('k-') === 0) { var kk = f.slice(2); if (kk === 'note' || kk === 'intervals' || kk === 'hr') UI.cardio[kk] = v; else if (!v.trim()) UI.cardio[kk] = null; else if (!isNaN(n)) UI.cardio[kk] = n; render(); return; }
+    if (f === 'fin-min') { UI.finMin = !v.trim() || isNaN(n) ? null : Math.max(1, Math.min(600, Math.round(n))); render(); return; }
+    if (f === 'ds-min') { var sx = DB.sessions.filter(function (x) { return x.id === UI.detail; })[0]; if (sx && !isNaN(n) && n > 0) { sx.min = Math.round(n); sx.endedAt = sx.startedAt + sx.min * 60000; sx.minAdjusted = true; save(); toast('Workout time saved'); } render(); return; }
     if (f === 's-start') { if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { DB.settings.start = v; save(); } render(); return; }
     if (f === 's-hr') { DB.settings.baseHR = isNaN(n) ? null : Math.round(n); save(); render(); return; }
   });

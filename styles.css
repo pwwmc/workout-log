@@ -141,3 +141,5 @@ textarea { min-height: 84px; resize: none; }
 
 .toc { margin: 0; padding-left: 24px; font-size: 17px; }
 .toc li { padding: 0; }
+/* v1.2.10: hints in blank fields must not look like saved values */
+.stepper input::placeholder, .pairbox input::placeholder { color: #C9C3B8; font-weight: 500; opacity: 1; }
