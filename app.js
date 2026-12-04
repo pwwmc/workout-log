@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.8';
+  var VERSION = '1.2.9';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -432,11 +432,26 @@
     }).join('');
     h += '<div class="row"><div class="progress"><div style="width:' + Math.round(doneEx / sess.ex.length * 100) + '%"></div></div><div style="font-size:16px;font-weight:600;white-space:nowrap">' + doneEx + ' of ' + sess.ex.length + ' done</div></div>';
     var warm = a ? a.warm : UI.warmPre;
-    h += '<button class="warm' + (warm ? ' on' : '') + '" data-a="warm" aria-pressed="' + !!warm + '"><span class="box">' + (warm ? IC.check : '') + '</span><span class="stack" style="gap:2px"><span style="font-size:18px;font-weight:600">Warm-up, 8–10 min</span><span class="small">Bike 5 min · band pull-aparts · external rotation · wall slides' + (sess.lower ? ' · bodyweight squats, glute bridges, leg swings' : '') + '. Then the power drills, while fresh.</span></span></button>';
+    var wu = P.WARMUP[key];
+    h += '<div class="warmwrap' + (warm ? ' on' : '') + '"><button class="warm' + (warm ? ' on' : '') + '" data-a="warm" aria-pressed="' + !!warm + '"><span class="box">' + (warm ? IC.check : '') + '</span><span class="stack" style="gap:2px"><span style="font-size:18px;font-weight:600">Warm-up, ' + esc(wu ? wu.mins : '8–10 min') + '</span><span class="small">' + (wu ? 'Bike or elliptical 5 min, then ' + (wu.steps.length - 1) + ' mobility moves. Ramp-up sets are on each exercise.' : 'Bike 5 min, then mobility.') + '</span></span></button>' +
+      (wu ? '<button class="btn link" data-a="warm-open" aria-expanded="' + !!UI.warmOpen + '">' + (UI.warmOpen ? 'Hide steps' : 'Show steps') + '</button>' +
+        (UI.warmOpen ? '<ol class="warmlist">' + wu.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol><div class="small">' + esc(P.WARMUP.after) + '</div>' : '') : '') + '</div>';
     h += cards;
     h += '<button class="btn" data-a="finish-open">Finish session</button>';
     h += '<div class="grid2"><button class="btn link" data-a="choose">Choose another session</button><button class="btn link" data-a="cardio">Log cardio</button></div>';
     return '<div class="scroll">' + h + '</div>';
+  }
+
+  /* Ramp-up (warm-up) sets for an exercise, shown before its first working set. */
+  function warmSetsHtml(ex, adv, r, wk, u) {
+    var swapped = !!DB.swaps[ex.n];
+    if (ex.warmTxt && !swapped) return '<div class="warmsets"><div class="label">Warm-up for this exercise</div><div>' + esc(ex.warmTxt) + '</div></div>';
+    if (!ex.ramp) return '';
+    var list = P.ramp(ex, adv.w, wk, wk === 12 && ex.test && r.sets === 1);
+    if (!list.length) return '<div class="warmsets"><div class="label">Warm-up sets</div><div>One easy set of 8–10 at about half your working weight.</div></div>';
+    var unit = ex.invert ? 'lb assist' : u;
+    return '<div class="warmsets"><div class="label">Warm-up sets (not logged) \u00b7 rest 45\u201360 s, 90 s before set 1</div><div>' +
+      list.map(function (x) { return (x.label && !swapped ? esc(x.label) : x.w === 0 ? 'Lightest setting' : num(x.w) + ' ' + unit) + ' \u00d7 ' + x.reps + (ex.uni ? ' each side' : ''); }).join(' \u00b7 ') + '</div></div>';
   }
 
   function renderEx() {
@@ -461,6 +476,7 @@
       (swappedEx ? '<div class="small">Swapped in for ' + esc(ex.n) + ' in ' + esc(sess.name) + ' only. Logged under its own name.</div>' : '') +
       '<div class="cue">' + esc(swappedEx ? 'Same purpose as ' + ex.n + '. Use the usual technique for this exercise.' : ex.cue) + '</div>' +
       (r.note ? '<div class="note info">' + esc(r.note) + '</div>' : '') +
+      warmSetsHtml(ex, adv, r, a.wk, u) +
       (adv.kind !== 'first' || !sets.length ? '<div class="small"><b>Suggestion:</b> ' + esc(ex.unit === 'bw' ? 'Reps as prescribed.' : num(adv.w) + ' ' + (ex.invert ? 'lb assistance' : u) + '. ' + adv.why) + '</div>' : '') +
       '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" data-a="swap-toggle">' + (UI.swapOpen ? 'Close swap list' : 'Swap exercise') + '</button></div>';
     if (UI.swapOpen) {
@@ -983,6 +999,7 @@
       UI.swapOpen = false; var adv = advise(ex, a.wk, a.key, a.sid); if (!exSets(a, a.exIdx).length) { a.w = adv.w; a.r = adv.r; }
       save(); UI.toast = v === ex.n ? 'Back to ' + v : 'Swapped to ' + v; setTimeout(function () { UI.toast = ''; render(); }, 2200);
     },
+    'warm-open': function () { UI.warmOpen = !UI.warmOpen; },
     warm: function () { var key = currentKey(); if (DB.active && DB.active.key === key) { DB.active.warm = !DB.active.warm; save(); } else UI.warmPre = !UI.warmPre; },
     'finish-open': function () { UI.screen = 'finish'; wake(false); },
     finish: function () { finishSession(); return true; },
