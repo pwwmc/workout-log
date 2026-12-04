@@ -67,6 +67,10 @@ a { color: var(--blue); }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .warm { width: 100%; display: flex; align-items: flex-start; gap: 14px; padding: 14px; border-radius: 16px; text-align: left; border: 2px dashed #B9B3A7; background: transparent; color: var(--ink); }
 .warm.on { border-color: var(--blue); background: var(--blue-soft); }
+.warmwrap { display: flex; flex-direction: column; gap: 4px; }
+.warmwrap .btn.link { align-self: flex-start; }
+.warmlist { margin: 0; padding: 4px 12px 4px 34px; font-size: 16px; line-height: 1.45; display: flex; flex-direction: column; gap: 6px; }
+.warmsets { font-size: 16px; line-height: 1.45; background: var(--blue-soft); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
 .box { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 8px; border: 2px solid var(--muted); background: #fff; display: flex; align-items: center; justify-content: center; }
 .warm.on .box { background: var(--blue); border-color: var(--blue); }
 
