@@ -220,9 +220,9 @@
     var mine = exSets(a, a.exIdx);
     var setNo = mine.filter(function (s) { return !ex.uni || s.side === a.side; }).length + 1;
     DB.sets.push({ id: uid(), sid: a.sid, date: a.date, wk: a.wk, key: a.key, exi: a.exIdx, ex: exName(ex, a.key), orig: ex.n, side: ex.uni ? a.side : 'Both', setNo: setNo,
-      w: ex.unit === 'bw' ? 0 : a.w, r: a.r, rir: a.rir, rpe: a.rir == null ? null : 10 - a.rir, pain: a.pain, bw: ex.unit === 'bw', unit: ex.unit, dist: !!ex.dist, extra: UI.extra || false, rxSets: r.sets, rxHi: r.hi, rxLo: r.lo, rxRir: r.rir ? r.rir[1] : null, t: Date.now() });
+      w: ex.unit === 'bw' ? 0 : a.w, r: a.r, rir: a.rir, rpe: a.rir == null ? null : 10 - a.rir, pain: a.pain, bw: ex.unit === 'bw', unit: ex.unit, dist: !!ex.dist, extra: UI.extra || false, rxSets: r.sets, rxHi: r.hi, rxLo: r.lo, rxRir: r.rir ? r.rir[1] : null, t: Date.now(), note: (a.note || '').trim() || undefined });
     if (ex.uni) a.side = a.side === 'L' ? 'R' : 'L';
-    a.rir = null; a.pain = null;
+    a.rir = null; a.pain = null; a.note = '';
     a.timerTotal = ex.rest; a.timerEnd = Date.now() + ex.rest * 1000; a.restDone = false;
     primeAudio(); save(); render();
   }
@@ -534,16 +534,16 @@
         for (var i = 0; i < Ls.length; i++) {
           var L = Ls[i], R = Rs[i], g = R ? gapPct(L, R) : null;
           h += '<div class="li row"><span class="setn">' + (i + 1) + '</span><span class="grow stack" style="gap:2px"><span class="setd">L ' + setTxt(ex, L) + (R ? ' &nbsp; R ' + setTxt(ex, R) : ' &nbsp; R …') + '</span>' +
-            (L.extra ? '<span class="small">Extra set</span>' : '') + (g != null && g > 10 ? '<span class="small">' + (vol(L) > vol(R) ? 'Right' : 'Left') + ' side behind by more than 10%</span>' : '') + '</span>' +
+            (L.extra ? '<span class="small">Extra set</span>' : '') + noteTxt(L, 'L') + (R ? noteTxt(R, 'R') : '') + (g != null && g > 10 ? '<span class="small">' + (vol(L) > vol(R) ? 'Right' : 'Left') + ' side behind by more than 10%</span>' : '') + '</span>' +
             (g != null ? '<span class="gap' + (g > 10 ? ' flag' : '') + '">Gap ' + g + '%</span>' : '') + '</div>';
         }
       } else {
         sets.forEach(function (s, i) {
           var m = []; if (s.extra) m.push('Extra set'); if (s.rir != null) m.push('RIR ' + (s.rir >= 5 ? '5+' : s.rir)); else if (s.rpe) m.push('RPE ' + s.rpe); if (s.pain != null) m.push('Shoulder ' + s.pain);
-          h += '<div class="li row"><span class="setn">' + (i + 1) + '</span><span class="grow stack" style="gap:2px"><span class="setd">' + setTxt(ex, s, true) + '</span>' + (m.length ? '<span class="small">' + m.join(' · ') + '</span>' : '') + '</span></div>';
+          h += '<div class="li row"><span class="setn">' + (i + 1) + '</span><span class="grow stack" style="gap:2px"><span class="setd">' + setTxt(ex, s, true) + '</span>' + (m.length ? '<span class="small">' + m.join(' · ') + '</span>' : '') + noteTxt(s) + '</span></div>';
         });
       }
-      h += '<button class="btn link" data-a="undo">Undo last set</button></div>';
+      h += '<div class="row" style="justify-content:space-between"><button class="btn link" data-a="set-note" data-v="' + sets[sets.length - 1].id + '">' + (sets[sets.length - 1].note ? 'Edit note on last set' : 'Add note to last set') + '</button><button class="btn link" data-a="undo">Undo last set</button></div></div>';
     }
 
     if (showInputs) {
@@ -554,6 +554,7 @@
       var tRir = ex.uni ? P.rirFor(r, Math.min(r.sets, sets.filter(function (s) { return !s.extra && s.side === a.side; }).length + 1)) : P.rirFor(r, Math.min(r.sets, d + 1));
       h += '<div class="stack"><div class="label">Reps left in reserve (optional) · 0 = couldn\u2019t do another' + (tRir != null && !UI.extra ? ' · target ' + tRir : '') + '</div>' +
         chipRow([0, 1, 2, 3, 4, 5].map(function (n) { return { v: n, l: n === 5 ? '5+' : String(n) }; }), 6, a.rir, 'rir', function (n) { return tRir != null && n < tRir ? '#C2410C' : '#1D4ED8'; }) + '</div>';
+      h += '<div class="stack"><label class="label" for="setnote">Note for this set (optional)</label><input id="setnote" class="field" type="text" data-f="set-note" maxlength="200" placeholder="e.g. mild elbow pain, thigh discomfort" value="' + esc(a.note || '') + '"></div>';
       h += '<div class="stack"><div class="label">Left shoulder pain (optional) · 0–10</div>' + chipRow(nums(0, 10), 6, a.pain, 'pain', painTone, true);
       if (a.pain != null) h += a.pain >= 6 ? '<div class="note stop">Stop this movement today and tell your PT.</div>' : a.pain >= 4 ? '<div class="note warn">Hold the load. Cut sets by a third or use the alternative.</div>' : '<div class="note info">0–3: carry on.</div>';
       h += '</div></div>';
@@ -573,6 +574,8 @@
     h += '<div class="footer">' + sec + '<button class="btn primary" data-a="' + act + '">' + esc(label) + '</button></div>';
     return h;
   }
+  /* v1.2.13: optional free-text note per set. */
+  function noteTxt(s, side) { return s && s.note ? '<span class="small setnote">' + (side ? side + ': ' : '') + esc(s.note) + '</span>' : ''; }
   function setTxt(ex, s, long) {
     if (s.bw) return s.r + (long ? ' reps' : '');
     if (s.dist) return s.r + ' m × ' + num(s.w);
@@ -820,7 +823,8 @@
     Object.keys(groups).forEach(function (k) {
       var g = groups[k], ex = sess.ex[k];
       h += '<div class="card list"><div class="li" style="font-weight:700">' + esc(g[0].ex) + '</div>' + g.map(function (x) {
-        return '<div class="li row"><span class="grow setd" style="font-size:17px">' + (x.side !== 'Both' ? x.side + ' ' : '') + setTxt(ex, x, true) + (x.rir != null ? ' · RIR ' + (x.rir >= 5 ? '5+' : x.rir) : (x.rpe ? ' · RPE ' + x.rpe : '')) + (x.pain != null ? ' · shoulder ' + x.pain : '') + (x.extra ? ' · extra' : '') + '</span>' +
+        return '<div class="li row"><span class="grow setd" style="font-size:17px">' + (x.side !== 'Both' ? x.side + ' ' : '') + setTxt(ex, x, true) + (x.rir != null ? ' · RIR ' + (x.rir >= 5 ? '5+' : x.rir) : (x.rpe ? ' · RPE ' + x.rpe : '')) + (x.pain != null ? ' · shoulder ' + x.pain : '') + (x.extra ? ' · extra' : '') + noteTxt(x) + '</span>' +
+          '<button class="btn link" data-a="set-note" data-v="' + x.id + '" aria-label="Note on this set">' + (x.note ? 'Edit note' : 'Note') + '</button>' +
           '<button class="btn link" data-a="del-set" data-v="' + x.id + '" aria-label="Delete this set">Delete</button></div>';
       }).join('') + '</div>';
     });
@@ -983,7 +987,7 @@
     var log = [['Date', 'Week', 'Phase', 'Session', 'Exercise', 'Side', 'Set #', 'Weight (lb)', 'Reps', 'RPE', 'Shoulder pain (0-10)', 'Notes']];
     DB.sets.forEach(function (s) {
       var n = []; if (s.ex !== s.orig) n.push('Swap for ' + s.orig); if (s.extra) n.push('Extra set'); if (s.unit === 'kg') n.push('Weight in kg'); if (s.dist) n.push('Reps = metres');
-      if (/Assisted/.test(s.orig) && s.ex === s.orig) n.push('Weight = assistance');
+      if (/Assisted/.test(s.orig) && s.ex === s.orig) n.push('Weight = assistance'); if (s.note) n.push(s.note);
       log.push([s.date, s.wk, P.PHASES[s.wk] || '', getSession(s.key).name, s.ex, s.side, s.setNo, s.bw ? '' : s.w, s.r, s.rpe == null ? '' : s.rpe, s.pain == null ? '' : s.pain, n.join('; ')]);
     });
     var chk = [['Date', 'Week', 'Sleep (h)', 'Readiness (1-5)', 'Soreness (1-5)', 'Resting HR (bpm)', 'Shoulder AM (0-10)', 'Body weight (lb)', 'Protein (g)', 'Steps (yesterday)', 'Notes']];
@@ -1068,6 +1072,11 @@
       /* v1.2.13: warm-up ticked before the clock was started: start it now, backdated by the 10-min warm-up. */
       var a = ensureActive(key); a.warm = true; a.startedAt = Date.now() - 10 * 60000; save(); toast('Session clock started (counting the 10-min warm-up)');
     },
+    'set-note': function (v) {
+      var x = DB.sets.filter(function (s) { return s.id === v; })[0]; if (!x) return true;
+      var t = prompt('Note for this set (blank removes it)', x.note || ''); if (t === null) return true;
+      t = t.trim().slice(0, 200); if (t) x.note = t; else delete x.note; save(); render(); return true;
+    },
     'clock-start': function () { if (DB.active) return; ensureActive(currentKey()); save(); toast('Session clock started'); },
     'finish-open': function () { UI.screen = 'finish'; UI.finMin = null; wake(false); },
     finish: function () { finishSession(); return true; },
@@ -1151,6 +1160,9 @@
     var handled = fn(el.dataset.v, el);
     if (!handled) render();
   });
+  root.addEventListener('input', function (e) {
+    var el = e.target; if (el.dataset && el.dataset.f === 'set-note' && DB.active) DB.active.note = el.value; /* no re-render while typing */
+  });
   root.addEventListener('change', function (e) {
     var el = e.target, f = el.dataset && el.dataset.f; if (!f) return;
     var v = el.value, n = parseFloat(v);
@@ -1163,6 +1175,7 @@
     if (f.indexOf('c-') === 0) { var k = f.slice(2); if (k === 'note') UI.check.note = v; else if (!v.trim() && k !== 'protein') UI.check[k] = null; else if (!isNaN(n)) { UI.check[k] = n; if (k === 'protein') UI.check._p0 = 1; } render(); return; }
     if (f.indexOf('b-') === 0) { var kb = f.slice(2); if (kb === 'note') UI.body.note = v; else if (!v.trim()) UI.body[kb] = null; else if (!isNaN(n)) UI.body[kb] = n; render(); return; }
     if (f.indexOf('k-') === 0) { var kk = f.slice(2); if (kk === 'note' || kk === 'intervals' || kk === 'hr') UI.cardio[kk] = v; else if (!v.trim()) UI.cardio[kk] = null; else if (!isNaN(n)) UI.cardio[kk] = n; render(); return; }
+    if (f === 'set-note') { if (DB.active) { DB.active.note = v; save(); } return; }
     if (f === 'fin-min') { UI.finMin = !v.trim() || isNaN(n) ? null : Math.max(1, Math.min(600, Math.round(n))); render(); return; }
     if (f === 'ds-min') { var sx = DB.sessions.filter(function (x) { return x.id === UI.detail; })[0]; if (sx && !isNaN(n) && n > 0) { sx.min = Math.round(n); sx.endedAt = sx.startedAt + sx.min * 60000; sx.minAdjusted = true; save(); toast('Workout time saved'); } render(); return; }
     if (f === 's-start') { if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { DB.settings.start = v; save(); } render(); return; }

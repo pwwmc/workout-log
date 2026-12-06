@@ -243,6 +243,7 @@ var PROGRAM = (function () {
       'Each set shows a reps-in-reserve (RIR) target. After the set, tap how many reps you had left. The app uses it to suggest the next weight.',
       'The rest timer starts after each set, and the phone buzzes when rest is over. Tap +30 s for more time, or Skip.',
       'Single-arm and single-leg lifts: log left first, then right. A gap over 10% is flagged.',
+      'Set notes: type a note before logging a set (for example, mild elbow pain on the chops), or tap Add note to last set afterwards. Notes show in the session history (Progress) and in the Notes column of the Log export. Reviews read them, so note any pain outside the shoulder here.',
       'Your data stays on this phone. Export every Saturday (Settings, Export) and save the files to OneDrive.'
     ] },
     { id: 'phases', title: 'The 12 weeks', lines: [
