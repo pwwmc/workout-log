@@ -143,3 +143,11 @@ textarea { min-height: 84px; resize: none; }
 .toc li { padding: 0; }
 /* v1.2.10: hints in blank fields must not look like saved values */
 .stepper input::placeholder, .pairbox input::placeholder { color: #C9C3B8; font-weight: 500; opacity: 1; }
+
+/* v1.2.13 session clock */
+.clock { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 4px 12px; background: #1F2329; color: #fff; padding: 10px 16px; border-radius: 0; }
+.scroll .clock { border-radius: 14px; }
+.clock .ct { font-family: var(--display); font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.clock .cl { font-size: 13px; font-weight: 600; color: #C9CDD3; letter-spacing: 0.04em; }
+.clock .est { flex-basis: 100%; letter-spacing: 0; font-weight: 500; }
+.setnote { font-style: italic; color: #6B4E16; }
