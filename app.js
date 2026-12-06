@@ -190,6 +190,20 @@
     UI.warmPre = false;
     return DB.active;
   }
+  /* v1.2.13: always-on session clock. Elapsed since the session opened, plus time since the last logged set (setup and moving between stations show up here). */
+  function hms(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return (h ? h + ':' + pad(m) : m) + ':' + pad(sec % 60); }
+  function lastSetT(a) { return sessSets(a.sid).reduce(function (m, s) { var t = setTime(s); return t && t > m ? t : m; }, 0); }
+  function clockTxt(a) {
+    var now = Date.now(), last = lastSetT(a);
+    return { el: hms((now - a.startedAt) / 1000), gap: last > a.startedAt ? hms((now - last) / 1000) : null };
+  }
+  function clockHtml(a) {
+    if (!a) return '';
+    var c = clockTxt(a), est = P.estTxt(a.key, a.wk);
+    return '<div class="clock" role="timer"><div class="stack" style="gap:0"><span class="cl">SESSION</span><span class="ct" id="clk-el">' + c.el + '</span></div>' +
+      '<div class="stack" style="gap:0;text-align:right"><span class="cl">SINCE LAST SET</span><span class="ct" id="clk-gap">' + (c.gap || '–') + '</span></div>' +
+      (est ? '<div class="cl est">Estimate ' + esc(est) + '</div>' : '') + '</div>';
+  }
   function sessSets(sid) { return DB.sets.filter(function (s) { return s.sid === sid; }); }
   function exSets(a, i) { return DB.sets.filter(function (s) { return s.sid === a.sid && s.exi === i; }); }
   function openEx(i) {
@@ -254,6 +268,10 @@
       });
     } catch (e) { /* ignore */ }
   }
+  setInterval(function () {
+    var a = DB.active, e = document.getElementById('clk-el'); if (!a || !e) return;
+    var c = clockTxt(a), g = document.getElementById('clk-gap'); e.textContent = c.el; if (g) g.textContent = c.gap || '–';
+  }, 1000);
   setInterval(function () {
     var a = DB.active; if (!a || !a.timerEnd || a.restDone) return;
     var left = (a.timerEnd - Date.now()) / 1000;
@@ -451,6 +469,8 @@
         '</span></span>' + IC.chev + '</button>';
     }).join('');
     h += '<div class="row"><div class="progress"><div style="width:' + Math.round(doneEx / sess.ex.length * 100) + '%"></div></div><div style="font-size:16px;font-weight:600;white-space:nowrap">' + doneEx + ' of ' + sess.ex.length + ' done</div></div>';
+    if (a && a.date >= today()) h += clockHtml(a);
+    else if (!a) h += '<button class="btn primary" data-a="clock-start">Start session clock</button><div class="small" style="margin-top:-6px">Tap when you start the warm-up, so setup and moving between stations count. Ticking the warm-up or opening an exercise also starts it.</div>';
     var warm = a ? a.warm : UI.warmPre;
     var wu = P.WARMUP[key];
     h += '<div class="warmwrap' + (warm ? ' on' : '') + '"><button class="warm' + (warm ? ' on' : '') + '" data-a="warm" aria-pressed="' + !!warm + '"><span class="box">' + (warm ? IC.check : '') + '</span><span class="stack" style="gap:2px"><span style="font-size:18px;font-weight:600">Warm-up, ' + esc(wu ? wu.mins : '8–10 min') + '</span><span class="small">' + (wu ? 'Bike or elliptical 5 min, then ' + (wu.steps.length - 1) + ' mobility moves. Ramp-up sets are on each exercise.' : 'Bike 5 min, then mobility.') + '</span></span></button>' +
@@ -482,6 +502,7 @@
       '<button class="btn link" data-a="prev-ex" ' + (a.exIdx === 0 ? 'disabled' : '') + ' aria-label="Previous exercise">‹ Prev</button>' +
       '<div class="small" style="font-weight:600">' + (a.exIdx + 1) + ' of ' + sess.ex.length + '</div>' +
       '<button class="btn link" data-a="next-ex" ' + (a.exIdx === sess.ex.length - 1 ? 'disabled' : '') + ' aria-label="Next exercise">Next ›</button></div>';
+    h += clockHtml(a);
     if (a.timerEnd && (a.restDone || Date.now() < a.timerEnd)) {
       var left = Math.max(0, (a.timerEnd - Date.now()) / 1000);
       h += '<div class="timer"><div class="row"><div class="grow stack" style="gap:0"><span class="tl">' + (a.restDone ? 'REST DONE · NEXT SET' : 'RESTING') + '</span><span class="t" id="tleft">' + (a.restDone ? 'Go' : mmss(left)) + '</span></div>' +
@@ -1040,7 +1061,14 @@
       save(); UI.toast = v === ex.n ? 'Back to ' + v : 'Swapped to ' + v; setTimeout(function () { UI.toast = ''; render(); }, 2200);
     },
     'warm-open': function () { UI.warmOpen = !UI.warmOpen; },
-    warm: function () { var key = currentKey(); if (DB.active && DB.active.key === key) { DB.active.warm = !DB.active.warm; save(); } else UI.warmPre = !UI.warmPre; },
+    warm: function () {
+      var key = currentKey();
+      if (DB.active && DB.active.key === key) { DB.active.warm = !DB.active.warm; save(); return; }
+      if (DB.active) { UI.warmPre = !UI.warmPre; return; }
+      /* v1.2.13: warm-up ticked before the clock was started: start it now, backdated by the 10-min warm-up. */
+      var a = ensureActive(key); a.warm = true; a.startedAt = Date.now() - 10 * 60000; save(); toast('Session clock started (counting the 10-min warm-up)');
+    },
+    'clock-start': function () { if (DB.active) return; ensureActive(currentKey()); save(); toast('Session clock started'); },
     'finish-open': function () { UI.screen = 'finish'; UI.finMin = null; wake(false); },
     finish: function () { finishSession(); return true; },
     'fin-set': function (v) { UI.finMin = +v; },
