@@ -519,7 +519,7 @@
       (r.note ? '<div class="note info">' + esc(r.note) + '</div>' : '') +
       warmSetsHtml(ex, adv, r, a.wk, u, a.key) +
       (adv.kind !== 'first' || !sets.length ? '<div class="small"><b>Suggestion:</b> ' + esc(ex.unit === 'bw' ? 'Reps as prescribed.' : num(adv.w) + ' ' + (ex.invert ? 'lb assistance' : u) + '. ' + adv.why) + '</div>' : '') +
-      '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" data-a="swap-toggle">' + (UI.swapOpen ? 'Close swap list' : 'Swap exercise') + '</button></div>';
+      '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" data-a="swap-toggle">' + (UI.swapOpen ? 'Close swap list' : 'Swap exercise') + '</button><button class="btn ghost" data-a="hist" data-v="' + esc(name) + '">History</button></div>';
     if (UI.swapOpen) {
       var cur = exName(ex, a.key);
       h += '<div class="stack" style="gap:8px"><div class="label">Same purpose, from your exercise library. The swap applies to ' + esc(sess.name) + ' only and stays until you switch back.</div>' +
@@ -800,12 +800,42 @@
       return '<div class="li row"><span class="grow">' + esc(nm) + '<div class="small">' + fmtShort(last[0].date) + '</div></span><span class="gap' + (worst > 10 ? ' flag' : '') + '">' + worst + '%</span></div>';
     }).join('');
     if (gapRows) h += '<h2 class="h2">Left/right gaps, last session</h2><div class="card list">' + gapRows + '</div>';
+    var exSeen = {};
+    DB.sets.forEach(function (x) { var e = exSeen[x.ex] = exSeen[x.ex] || { n: 0, sids: {}, last: '' }; e.n++; e.sids[x.sid] = 1; if (x.date > e.last) e.last = x.date; });
+    var exNames = Object.keys(exSeen).sort(function (p, q) { return p.toLowerCase() < q.toLowerCase() ? -1 : 1; });
+    if (exNames.length) h += '<h2 class="h2">Exercise history</h2><div class="card list">' + exNames.map(function (nm) {
+      var e = exSeen[nm], ns = Object.keys(e.sids).length;
+      return '<button class="li row" style="width:100%;border:none;border-bottom:1px solid #ECE9E2;background:transparent;text-align:left;color:inherit" data-a="hist" data-v="' + esc(nm) + '"><span class="grow"><span style="font-weight:700">' + esc(nm) + '</span><div class="small">' + ns + ' session' + (ns === 1 ? '' : 's') + ' · last ' + fmtShort(e.last) + '</div></span>' + IC.chev + '</button>';
+    }).join('') + '</div>';
     if (DB.sessions.length) {
       h += '<h2 class="h2">Sessions</h2><div class="card list">' + DB.sessions.slice().reverse().map(function (s) {
         var n = DB.sets.filter(function (x) { return x.sid === s.id; }).length;
         return '<button class="li row" style="width:100%;border:none;border-bottom:1px solid #ECE9E2;background:transparent;text-align:left;color:inherit" data-a="detail" data-v="' + s.id + '"><span class="grow"><span style="font-weight:700">' + esc(getSession(s.key).name) + '</span> · week ' + s.wk + '<div class="small">' + fmtDay(s.date) + ' · ' + n + ' sets' + (s.light ? ' · lighter week' : '') + '</div></span>' + IC.chev + '</button>';
       }).join('') + '</div>';
     }
+    return h + '</div>';
+  }
+
+  /* v1.2.13: every logged set of one exercise, newest session first. Swapped-in lifts are listed under their own names. */
+  function renderExHist() {
+    var nm = UI.exHist, sets = DB.sets.filter(function (x) { return x.ex === nm; });
+    var h = '<div class="topbar"><button class="back" data-a="hist-back">' + IC.back + (UI.exHistFrom === 'ex' ? 'Exercise' : 'Progress') + '</button></div><div class="scroll">' +
+      '<div class="stack" style="gap:4px"><div class="kicker">Exercise history</div><h1 class="h1 sm">' + esc(nm) + '</h1></div>';
+    if (!sets.length) return h + '<div class="sub">No sets logged for this exercise yet.</div></div>';
+    var groups = {}, order = [];
+    sets.forEach(function (x) { if (!groups[x.sid]) { groups[x.sid] = []; order.push(x.sid); } groups[x.sid].push(x); });
+    order.sort(function (p, q) { var a1 = groups[p][0], b1 = groups[q][0]; return a1.date === b1.date ? (setTime(b1) || 0) - (setTime(a1) || 0) : (a1.date < b1.date ? 1 : -1); });
+    var inv = /Assisted/.test(sets[0].orig) && sets[0].ex === sets[0].orig, best = null;
+    sets.forEach(function (x) { if (x.bw || x.dist || !x.r || x.r > 12 || inv) return; var v = e1rm(x.w, x.r); if (!best || v > best.v) best = { v: v, s: x }; });
+    h += '<div class="small">' + order.length + ' session' + (order.length === 1 ? '' : 's') + ' · ' + sets.length + ' sets' + (best ? ' · best ' + best.s.r + ' × ' + num(best.s.w) + ' (est. 1-rep max ' + Math.round(best.v) + ')' : '') + '</div>';
+    order.forEach(function (sid) {
+      var g = groups[sid], f = g[0], live = DB.active && DB.active.sid === sid;
+      h += '<div class="card list"><div class="li" style="font-weight:700">' + fmtDay(f.date) + ' · week ' + f.wk + ' · ' + esc(getSession(f.key).name) + (live ? ' · in progress' : '') + (f.ex !== f.orig ? '<div class="small">Swapped in for ' + esc(f.orig) + '</div>' : '') + '</div>' + g.map(function (x) {
+        var m = []; if (x.rir != null) m.push('RIR ' + (x.rir >= 5 ? '5+' : x.rir)); else if (x.rpe) m.push('RPE ' + x.rpe); if (x.pain != null) m.push('shoulder ' + x.pain); if (x.extra) m.push('extra');
+        return '<div class="li row"><span class="setn">' + x.setNo + '</span><span class="grow stack" style="gap:2px"><span class="setd" style="font-size:17px">' + (x.side !== 'Both' ? x.side + ' ' : '') + setTxt({ invert: inv }, x, true) + (m.length ? ' · ' + m.join(' · ') : '') + '</span>' + noteTxt(x) + '</span>' +
+          '<button class="btn link" data-a="set-note" data-v="' + x.id + '" aria-label="Note on this set">' + (x.note ? 'Edit note' : 'Note') + '</button></div>';
+      }).join('') + '</div>';
+    });
     return h + '</div>';
   }
 
@@ -899,6 +929,7 @@
     if (UI.screen === 'settings') return renderSettings();
     if (UI.screen === 'cardio') return renderCardio();
     if (UI.screen === 'detail') return renderDetail();
+    if (UI.screen === 'exhist') return renderExHist();
     UI.screen = null;
     if (UI.tab === 'check') body = renderCheck();
     else if (UI.tab === 'body') body = renderBody();
@@ -1077,6 +1108,8 @@
       var t = prompt('Note for this set (blank removes it)', x.note || ''); if (t === null) return true;
       t = t.trim().slice(0, 200); if (t) x.note = t; else delete x.note; save(); render(); return true;
     },
+    hist: function (v) { UI.exHistFrom = UI.screen === 'ex' ? 'ex' : 'progress'; UI.exHist = v; UI.screen = 'exhist'; window.scrollTo(0, 0); },
+    'hist-back': function () { if (UI.exHistFrom === 'ex' && DB.active) UI.screen = 'ex'; else { UI.screen = null; UI.tab = 'progress'; } },
     'clock-start': function () { if (DB.active) return; ensureActive(currentKey()); save(); toast('Session clock started'); },
     'finish-open': function () { UI.screen = 'finish'; UI.finMin = null; wake(false); },
     finish: function () { finishSession(); return true; },
