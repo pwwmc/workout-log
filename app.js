@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.12';
+  var VERSION = '1.2.13';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -102,8 +102,10 @@
   function blank(v) { return v == null || v === ''; }
   function f1(v) { return blank(v) ? '' : fix1(v); }
   function f2(v) { return blank(v) ? '' : fix2(v); }
-  /* v1.2.10: workouts open longer than this ask for the actual time at finish. */
-  var LONG_MIN = 90;
+  /* v1.2.10: workouts open longer than this ask for the actual time at finish.
+     v1.2.13: 30 min past the top of that session's estimate for the week (never under 90). */
+  function longMin(a) { var e = a && P.estimate(a.key, a.wk); return Math.max(90, e ? e[1] + 30 : 90); }
+  function estMid(a) { var e = a && P.estimate(a.key, a.wk); return e ? Math.round((e[0] + e[1]) / 2 / 5) * 5 : 75; }
   function setTime(s) { return s.t || parseInt(String(s.id).slice(0, 8), 36) || null; }
   function fmtMin(m) { return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; }
   function sessMin(x) { return x.min != null ? x.min : (x.endedAt && x.startedAt ? Math.max(1, Math.round((x.endedAt - x.startedAt) / 60000)) : null); }
@@ -222,7 +224,7 @@
     if (!a) { var key = currentKey(); a = ensureActive(key); }
     var sets = sessSets(a.sid);
     var el = Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)), min = el, adj = false;
-    if (el > LONG_MIN) {
+    if (el > longMin(a)) {
       if (blank(UI.finMin) || !(UI.finMin > 0)) { toast('Enter how long you actually trained'); return; }
       min = Math.round(UI.finMin); adj = min !== el;
     }
@@ -410,14 +412,14 @@
     var wk = a ? a.wk : DB.pos.wk;
     var planned = plannedDate(wk, key);
     h += '<div class="row"><div class="grow stack" style="gap:4px"><div class="kicker">' + fmtDay(today()) + ' · Week ' + wk + ' · ' + esc(phaseOf(wk)) + '</div>' +
-      '<h1 class="h1">' + esc(sess.name) + '</h1><div class="sub">' + esc(sess.focus) + ' · ' + sess.mins + (planned !== today() ? ' · planned ' + fmtShort(planned) : '') + '</div></div>' +
+      '<h1 class="h1">' + esc(sess.name) + '</h1><div class="sub">' + esc(sess.focus) + ' · about ' + P.estTxt(key, wk) + (planned !== today() ? ' · planned ' + fmtShort(planned) : '') + '</div></div>' +
       '<button class="iconbtn" data-a="settings" aria-label="Settings">' + IC.gear + '</button></div>';
     if (UI.updateReady) h += '<button class="btn ghost" data-a="update">An update is ready. Tap to restart the app.</button>';
     if (today() < DB.settings.start && !DB.sets.length) h += '<div class="note info">The program starts ' + fmtDay(DB.settings.start) + '. You can start early if you like.</div>';
     if (DB.lighten && DB.lighten.wk === wk) h += '<div class="note info">This week runs about ' + Math.round((1 - DB.lighten.f) * 100) + '% lighter with one set fewer, after your break.</div>';
     h += breakBanner();
     if (a && a.date < today()) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' from ' + fmtDay(a.date) + ' was never finished, so it is still showing. Finish it to count it, or discard it to see today\u2019s session.</span><div class="grid2"><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button><button class="btn ghost" style="min-height:44px" data-a="choose">Discard…</button></div></div>';
-    if (a && a.date >= today() && Date.now() - a.startedAt > LONG_MIN * 60000) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' has been open ' + fmtMin(Math.round((Date.now() - a.startedAt) / 60000)) + '. If you\u2019re done, finish it now. You\u2019ll be asked for the actual time.</span><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button></div>';
+    if (a && a.date >= today() && Date.now() - a.startedAt > longMin(a) * 60000) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' has been open ' + fmtMin(Math.round((Date.now() - a.startedAt) / 60000)) + '. If you\u2019re done, finish it now. You\u2019ll be asked for the actual time.</span><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button></div>';
     var ckT = calendarKey();
     if (!a && ckT && ckT !== key && DB.pos.done.indexOf(ckT) >= 0 && DB.sessions.some(function (x) { return x.key === ckT && x.date === today(); })) h += '<div class="note info">' + esc(getSession(ckT).name) + ' is done for today. This is your next session.</div>';
     if (exportDue()) h += '<div class="note warn row" style="gap:10px"><span class="grow">Weekly backup is due.</span><button class="btn ghost" style="min-height:44px" data-a="export">Export</button></div>';
@@ -578,14 +580,14 @@
         '<span class="' + (nx.kind === 'up' ? 'tag uni' : 'small') + '" style="font-weight:700;white-space:nowrap">' + esc(nextTxt) + '</span></div>' +
         '<span class="small">' + d + ' of ' + r.sets + ' sets · best ' + setTxt(ex, best, true) + '</span>' + gapTxt + '</div>';
     }).join('');
-    var mins = a ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : 0, long = mins > LONG_MIN, longCard = '';
+    var mins = a ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : 0, long = a && mins > longMin(a), longCard = '';
     if (long) {
       var lastT = sets.reduce(function (m, s) { var t = setTime(s); return t && t > m ? t : m; }, 0);
       var sug = lastT > a.startedAt ? Math.round((lastT - a.startedAt) / 60000) + 5 : null;
       if (sug != null && sug >= mins) sug = null;
-      UI._finSug = sug || 75;
+      UI._finSug = sug || estMid(a);
       longCard = '<div class="note warn stack" style="gap:10px"><span>This session has been open ' + fmtMin(mins) + '. If you forgot to tap Finish, enter how long you actually trained. Only that time is saved.</span>' +
-        stepper('Actual workout time (minutes)', blank(UI.finMin) ? '' : String(UI.finMin), 'fin-min', 'fin-step', true, 'numeric', sug ? String(sug) : '75') +
+        stepper('Actual workout time (minutes)', blank(UI.finMin) ? '' : String(UI.finMin), 'fin-min', 'fin-step', true, 'numeric', sug ? String(sug) : String(estMid(a))) +
         '<div class="grid2">' + (sug ? '<button class="btn ghost" style="min-height:44px" data-a="fin-set" data-v="' + sug + '">Last set + 5 min: ' + sug + '</button>' : '') +
         '<button class="btn ghost" style="min-height:44px" data-a="fin-set" data-v="' + mins + '">It really was ' + fmtMin(mins) + '</button></div></div>';
       if (!blank(UI.finMin)) mins = Math.round(UI.finMin);
@@ -791,7 +793,7 @@
       '<div class="stack" style="gap:4px"><div class="kicker">' + fmtDay(s.date) + ' · week ' + s.wk + '</div><h1 class="h1">' + esc(sess.name) + '</h1></div>';
     var dm = sessMin(s);
     if (dm != null) h += '<div class="stack"><label class="label" for="dsmin">Workout time (minutes)' + (s.minAdjusted ? ' · corrected' : '') + '</label><input id="dsmin" class="field" type="text" inputmode="numeric" data-f="ds-min" value="' + dm + '">' +
-      (dm > LONG_MIN && !s.minAdjusted ? '<div class="note warn">Over ' + LONG_MIN + ' minutes. If Finish was tapped late, type the actual time.</div>' : '') + '</div>';
+      (dm > longMin(s) && !s.minAdjusted ? '<div class="note warn">Over ' + longMin(s) + ' minutes, well past the ' + P.estTxt(s.key, s.wk) + ' estimate. If Finish was tapped late, type the actual time.</div>' : '') + '</div>';
     var groups = {};
     sets.forEach(function (x) { (groups[x.exi] = groups[x.exi] || []).push(x); });
     Object.keys(groups).forEach(function (k) {
