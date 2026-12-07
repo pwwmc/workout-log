@@ -151,3 +151,6 @@ textarea { min-height: 84px; resize: none; }
 .clock .cl { font-size: 13px; font-weight: 600; color: #C9CDD3; letter-spacing: 0.04em; }
 .clock .est { flex-basis: 100%; letter-spacing: 0; font-weight: 500; }
 .setnote { font-style: italic; color: #6B4E16; }
+.clock .swb { height: 40px; min-width: 72px; padding: 0 12px; border-radius: 10px; font-size: 16px; font-weight: 700; border: 2px solid #5B616B; background: transparent; color: #fff; }
+.clock .swb.go { border: none; background: #fff; color: #1F2329; }
+.clock .swb:disabled { opacity: 0.4; }

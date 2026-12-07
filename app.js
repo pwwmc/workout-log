@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.13';
+  var VERSION = '1.2.14';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -190,18 +190,18 @@
     UI.warmPre = false;
     return DB.active;
   }
-  /* v1.2.13: always-on session clock. Elapsed since the session opened, plus time since the last logged set (setup and moving between stations show up here). */
+  /* v1.2.13: session clock (elapsed since the session started). v1.2.14: plus a stopwatch Paul controls (Start / Pause / Reset); it never runs on its own.
+     a.swAcc = ms banked while paused, a.swOn = start time of the current run (0 = paused). */
   function hms(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return (h ? h + ':' + pad(m) : m) + ':' + pad(sec % 60); }
-  function lastSetT(a) { return sessSets(a.sid).reduce(function (m, s) { var t = setTime(s); return t && t > m ? t : m; }, 0); }
-  function clockTxt(a) {
-    var now = Date.now(), last = lastSetT(a);
-    return { el: hms((now - a.startedAt) / 1000), gap: last > a.startedAt ? hms((now - last) / 1000) : null };
-  }
+  function swMs(a) { return (a.swAcc || 0) + (a.swOn ? Date.now() - a.swOn : 0); }
+  function clockTxt(a) { return { el: hms((Date.now() - a.startedAt) / 1000), sw: hms(swMs(a) / 1000) }; }
   function clockHtml(a) {
     if (!a) return '';
-    var c = clockTxt(a), est = P.estTxt(a.key, a.wk);
+    var c = clockTxt(a), est = P.estTxt(a.key, a.wk), used = a.swOn || a.swAcc;
     return '<div class="clock" role="timer"><div class="stack" style="gap:0"><span class="cl">SESSION</span><span class="ct" id="clk-el">' + c.el + '</span></div>' +
-      '<div class="stack" style="gap:0;text-align:right"><span class="cl">SINCE LAST SET</span><span class="ct" id="clk-gap">' + (c.gap || '–') + '</span></div>' +
+      '<div class="stack" style="gap:4px;align-items:flex-end"><span class="cl">TIMER</span><span class="ct" id="clk-sw">' + c.sw + '</span>' +
+      '<div class="row" style="gap:6px"><button class="swb' + (a.swOn ? '' : ' go') + '" data-a="sw-toggle">' + (a.swOn ? 'Pause' : used ? 'Resume' : 'Start') + '</button>' +
+      '<button class="swb" data-a="sw-reset"' + (used ? '' : ' disabled') + '>Reset</button></div></div>' +
       (est ? '<div class="cl est">Estimate ' + esc(est) + '</div>' : '') + '</div>';
   }
   function sessSets(sid) { return DB.sets.filter(function (s) { return s.sid === sid; }); }
@@ -270,7 +270,7 @@
   }
   setInterval(function () {
     var a = DB.active, e = document.getElementById('clk-el'); if (!a || !e) return;
-    var c = clockTxt(a), g = document.getElementById('clk-gap'); e.textContent = c.el; if (g) g.textContent = c.gap || '–';
+    var c = clockTxt(a), g = document.getElementById('clk-sw'); e.textContent = c.el; if (g) g.textContent = c.sw;
   }, 1000);
   setInterval(function () {
     var a = DB.active; if (!a || !a.timerEnd || a.restDone) return;
@@ -1110,6 +1110,8 @@
     },
     hist: function (v) { UI.exHistFrom = UI.screen === 'ex' ? 'ex' : 'progress'; UI.exHist = v; UI.screen = 'exhist'; window.scrollTo(0, 0); },
     'hist-back': function () { if (UI.exHistFrom === 'ex' && DB.active) UI.screen = 'ex'; else { UI.screen = null; UI.tab = 'progress'; } },
+    'sw-toggle': function () { var a = DB.active; if (!a) return; if (a.swOn) { a.swAcc = (a.swAcc || 0) + Date.now() - a.swOn; a.swOn = 0; } else a.swOn = Date.now(); save(); },
+    'sw-reset': function () { var a = DB.active; if (!a) return; a.swAcc = 0; a.swOn = 0; save(); },
     'clock-start': function () { if (DB.active) return; ensureActive(currentKey()); save(); toast('Session clock started'); },
     'finish-open': function () { UI.screen = 'finish'; UI.finMin = null; wake(false); },
     finish: function () { finishSession(); return true; },
