@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.14';
+  var VERSION = '1.2.15';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -212,7 +212,7 @@
     UI.warmPre = false;
     return DB.active;
   }
-  /* v1.2.13: session clock (elapsed since the session started). v1.2.14: plus a stopwatch Paul controls (Start / Pause / Reset); it never runs on its own.
+  /* v1.2.13: session clock (elapsed since the session started). v1.2.15: plus a stopwatch Paul controls (Start / Pause / Reset); it never runs on its own.
      a.swAcc = ms banked while paused, a.swOn = start time of the current run (0 = paused). */
   function hms(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return (h ? h + ':' + pad(m) : m) + ':' + pad(sec % 60); }
   function swMs(a) { return (a.swAcc || 0) + (a.swOn ? Date.now() - a.swOn : 0); }
