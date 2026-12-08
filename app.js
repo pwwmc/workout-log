@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.13';
+  var VERSION = '1.2.14';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -132,7 +132,29 @@
   function phaseOf(wk) { return P.PHASES[Math.min(12, Math.max(1, wk))]; }
   function plannedDate(wk, key) { return addDays(DB.settings.start, (wk - 1) * 7 + getSession(key).day); }
   /* Today shows: a session picked today, else today's calendar session if it isn't done this week, else the next one not done. */
-  function calendarKey() { var dow = new Date().getDay(); for (var i = 0; i < P.SESSIONS.length; i++) if (P.SESSIONS[i].day === dow) return P.SESSIONS[i].key; return null; }
+  /* v1.2.14: "Shift this week by a day". After a missed day the rest of the calendar week (to Saturday) runs one day
+     late: today takes yesterday's session, and each later day takes the day before's plan. Saturday's rest day is the
+     one given up. The next Sunday is back to the normal calendar. DB.shift = { from, until, days }. */
+  function shiftOn() { var sh = DB.shift, t = today(); return !!(sh && t >= sh.from && t <= sh.until); }
+  function planDow() { var d = new Date().getDay(); return shiftOn() ? (d - DB.shift.days + 7) % 7 : d; }
+  function keyForDow(dow) { for (var i = 0; i < P.SESSIONS.length; i++) if (P.SESSIONS[i].day === dow) return P.SESSIONS[i].key; return null; }
+  function shiftedDate(d) { return shiftOn() && d >= addDays(DB.shift.from, -DB.shift.days) && d < DB.shift.until ? addDays(d, DB.shift.days) : d; }
+  /* Yesterday's calendar session, if it was missed this week and nothing was logged yesterday. Not on Sundays. */
+  function missedYesterday() {
+    var t = today(), y = addDays(t, -1), dow = new Date().getDay();
+    if (dow === 0 || shiftOn() || DB.active || DB.shiftAsk === t || !DB.settings.start || y < DB.settings.start) return null;
+    var yk = keyForDow(dow - 1);
+    if (!yk || DB.pos.done.indexOf(yk) >= 0) return null;
+    if (DB.sessions.some(function (x) { return x.date === y || x.date === t; })) return null;
+    return yk;
+  }
+  function startShift() {
+    var t = today(), dow = new Date().getDay(), yk = keyForDow((dow + 6) % 7);
+    DB.shift = { from: t, until: addDays(t, 6 - dow), days: 1 };
+    if (!DB.active && yk && DB.pos.done.indexOf(yk) < 0) { DB.pickToday = { date: t, key: yk }; UI.pick = yk; }
+    save();
+  }
+  function calendarKey() { var dow = planDow(); for (var i = 0; i < P.SESSIONS.length; i++) if (P.SESSIONS[i].day === dow) return P.SESSIONS[i].key; return null; }
   function nextKey() {
     var pk = DB.pickToday; if (pk && pk.date === today() && DB.pos.done.indexOf(pk.key) < 0) return pk.key;
     var ck = calendarKey(); if (ck && DB.pos.done.indexOf(ck) < 0) return ck;
@@ -430,19 +452,23 @@
     var wk = a ? a.wk : DB.pos.wk;
     var planned = plannedDate(wk, key);
     h += '<div class="row"><div class="grow stack" style="gap:4px"><div class="kicker">' + fmtDay(today()) + ' · Week ' + wk + ' · ' + esc(phaseOf(wk)) + '</div>' +
-      '<h1 class="h1">' + esc(sess.name) + '</h1><div class="sub">' + esc(sess.focus) + ' · about ' + P.estTxt(key, wk) + (planned !== today() ? ' · planned ' + fmtShort(planned) : '') + '</div></div>' +
+      '<h1 class="h1">' + esc(sess.name) + '</h1><div class="sub">' + esc(sess.focus) + ' · about ' + P.estTxt(key, wk) + (shiftedDate(planned) !== today() ? ' · planned ' + fmtShort(shiftedDate(planned)) : '') + '</div></div>' +
       '<button class="iconbtn" data-a="settings" aria-label="Settings">' + IC.gear + '</button></div>';
+    if (!a) h += '<button class="btn link" style="align-self:flex-start;min-height:44px;padding-left:0" data-a="choose">Do a different session today</button>';
     if (UI.updateReady) h += '<button class="btn ghost" data-a="update">An update is ready. Tap to restart the app.</button>';
     if (today() < DB.settings.start && !DB.sets.length) h += '<div class="note info">The program starts ' + fmtDay(DB.settings.start) + '. You can start early if you like.</div>';
     if (DB.lighten && DB.lighten.wk === wk) h += '<div class="note info">This week runs about ' + Math.round((1 - DB.lighten.f) * 100) + '% lighter with one set fewer, after your break.</div>';
     h += breakBanner();
     if (a && a.date < today()) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' from ' + fmtDay(a.date) + ' was never finished, so it is still showing. Finish it to count it, or discard it to see today\u2019s session.</span><div class="grid2"><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button><button class="btn ghost" style="min-height:44px" data-a="choose">Discard…</button></div></div>';
     if (a && a.date >= today() && Date.now() - a.startedAt > longMin(a) * 60000) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' has been open ' + fmtMin(Math.round((Date.now() - a.startedAt) / 60000)) + '. If you\u2019re done, finish it now. You\u2019ll be asked for the actual time.</span><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button></div>';
+    var mk = missedYesterday();
+    if (mk) h += '<div class="note warn stack" style="gap:8px"><span>You missed ' + esc(getSession(mk).name) + ' yesterday. Do it today and push the rest of this week back one day? You give up Saturday\u2019s rest day, and next Sunday is back to normal.</span><div class="grid2"><button class="btn ghost" style="min-height:44px" data-a="shift-start">Shift this week</button><button class="btn ghost" style="min-height:44px" data-a="shift-no">No thanks</button></div></div>';
+    if (shiftOn()) h += '<div class="note info row" style="gap:10px"><span class="grow">This week is running one day late. Back to the normal calendar ' + fmtDay(addDays(DB.shift.until, 1)) + '.</span><button class="btn ghost" style="min-height:44px" data-a="shift-undo">Undo</button></div>';
     var ckT = calendarKey();
     if (!a && ckT && ckT !== key && DB.pos.done.indexOf(ckT) >= 0 && DB.sessions.some(function (x) { return x.key === ckT && x.date === today(); })) h += '<div class="note info">' + esc(getSession(ckT).name) + ' is done for today. This is your next session.</div>';
     if (exportDue()) h += '<div class="note warn row" style="gap:10px"><span class="grow">Weekly backup is due.</span><button class="btn ghost" style="min-height:44px" data-a="export">Export</button></div>';
     h += dailyCard();
-    var dow = new Date().getDay(), slot = dow === 5 ? 'Boxing conditioning: ' + (P.FRIDAY[Math.min(12, DB.pos.wk)] || P.CALENDAR_DAY[5]) : P.CALENDAR_DAY[dow];
+    var dow = new Date().getDay(), pdow = planDow(), slot = pdow === 5 ? 'Boxing conditioning: ' + (P.FRIDAY[Math.min(12, DB.pos.wk)] || P.CALENDAR_DAY[5]) : P.CALENDAR_DAY[pdow];
     var lb = lastOf(DB.body);
     if (dow === 6 && (!lb || daysBetween(lb.date, today()) >= P.MEASURE_DAYS - 2)) h += '<div class="note info row" style="gap:10px"><span class="grow">Monthly measurements are due (waist, shoulders, hips, arms, thighs, calves).</span><button class="btn ghost" style="min-height:44px" data-a="tab" data-v="body">Measure</button></div>';
     if (dow === 6) {
@@ -450,7 +476,7 @@
       if (recent && DB.nutrition.length) h += '<div class="card pad stack"><div class="label">Nutrition this week</div><div style="font-size:17px;line-height:1.4">' + esc(nutritionLine(nutritionWeek(lastOf(DB.nutrition).date))) + '</div><button class="btn link" data-a="tab" data-v="progress">See details</button></div>';
       else h += '<div class="note info row" style="gap:10px"><span class="grow">Import this week\u2019s Cronometer file.</span><button class="btn ghost" style="min-height:44px" data-a="settings">Import</button></div>';
     }
-    if (dow === 2 || dow === 5 || dow === 6) h += '<div class="card pad stack"><div class="label">Today on the calendar</div><div style="font-size:17px;line-height:1.4">' + esc(slot) + '</div><button class="btn ghost" data-a="cardio">Log cardio or footwork</button></div>';
+    if (pdow === 2 || pdow === 5 || pdow === 6) h += '<div class="card pad stack"><div class="label">Today on the calendar' + (shiftOn() ? ' (shifted a day)' : '') + '</div><div style="font-size:17px;line-height:1.4">' + esc(slot) + '</div><button class="btn ghost" data-a="cardio">Log cardio or footwork</button></div>';
 
     var doneEx = 0;
     var cards = sess.ex.map(function (ex, i) {
@@ -711,7 +737,7 @@
 
   var CARDIO_TYPES = ['Walk (zone 2)', 'Incline treadmill', 'Elliptical (zone 2)', 'Stair machine (zone 2)', 'Footwork + intervals', 'Footwork + walk', 'Intervals (bike)', 'Intervals (elliptical)', 'Intervals (rower)', 'Other'];
   function renderCardio() {
-    if (!UI.cardio) UI.cardio = { date: today(), type: new Date().getDay() === 5 ? (DB.pos.wk >= 3 && P.INTERVALS[DB.pos.wk] ? 'Footwork + intervals' : 'Footwork + walk') : 'Walk (zone 2)', min: null, dist: null, _hint: { min: new Date().getDay() === 2 ? 45 : 40, dist: 2.0 }, hr: '', intervals: '', rpe: null, note: '' };
+    if (!UI.cardio) UI.cardio = { date: today(), type: planDow() === 5 ? (DB.pos.wk >= 3 && P.INTERVALS[DB.pos.wk] ? 'Footwork + intervals' : 'Footwork + walk') : 'Walk (zone 2)', min: null, dist: null, _hint: { min: planDow() === 2 ? 45 : 40, dist: 2.0 }, hr: '', intervals: '', rpe: null, note: '' };
     var c = UI.cardio, isInt = /Intervals|intervals/.test(c.type);
     if (isInt && !c.intervals) c.intervals = P.INTERVALS[DB.pos.wk] || '6 × 30 s';
     var h = '<div class="topbar"><button class="back" data-a="back">' + IC.back + 'Back</button></div><div class="scroll" style="gap:18px">' +
@@ -919,6 +945,8 @@
       return '<button class="option' + (k === cur ? ' on' : '') + '" data-a="choose-pick" data-v="' + k + '"' + (DB.active && DB.active.key !== k ? ' disabled' : '') + '>' + esc(s.name) + ' · ' + esc(s.focus) + (done ? ' · done' : '') + '</button>';
     }).join('');
     if (DB.active) h += '<button class="btn danger" data-a="discard">Discard the session in progress</button>';
+    if (shiftOn()) h += '<div class="small" style="margin-top:6px">This week is running one day late, back to normal ' + fmtDay(addDays(DB.shift.until, 1)) + '.</div><button class="btn" data-a="shift-undo">Undo the shift</button>';
+    else if (new Date().getDay() !== 0) h += '<div class="small" style="margin-top:6px">Missed a day? Do yesterday\u2019s session today and run the rest of this week one day late. You give up Saturday\u2019s rest day; next Sunday is back to normal.</div><button class="btn" data-a="shift-start">Shift this week by a day</button>';
     return h + '<button class="btn" data-a="sheet-close">Close</button></div></div>';
   }
 
@@ -1119,6 +1147,9 @@
     'choose-pick': function (v) { if (!DB.active) { UI.pick = v; DB.pickToday = { date: today(), key: v }; save(); } UI.sheet = null; },
     discard: function () { if (!confirm('Discard the session in progress and its logged sets?')) return; var sid = DB.active.sid; DB.sets = DB.sets.filter(function (s) { return s.sid !== sid; }); DB.active = null; UI.sheet = null; save(); },
     'sheet-close': function () { UI.sheet = null; },
+    'shift-start': function () { startShift(); UI.sheet = null; toast('Rest of this week moved back one day'); },
+    'shift-no': function () { DB.shiftAsk = today(); save(); },
+    'shift-undo': function () { if (DB.pickToday && DB.pickToday.date === today() && !DB.active) { DB.pickToday = null; UI.pick = null; } DB.shift = null; UI.sheet = null; save(); },
     'break-repeat': function (v) { DB.pos.wk = +v; DB.pos.done = []; DB.lighten = { wk: +v, f: 0.9 }; DB.breakAck = lastSession().id; save(); },
     'break-restart': function () { DB.pos.wk = 1; DB.pos.done = []; DB.lighten = { wk: 1, f: 0.85 }; DB.breakAck = lastSession().id; save(); },
     'break-carry': function () { DB.breakAck = lastSession().id; save(); },
