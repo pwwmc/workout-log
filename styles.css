@@ -151,3 +151,7 @@ textarea { min-height: 84px; resize: none; }
 .clock .cl { font-size: 13px; font-weight: 600; color: #C9CDD3; letter-spacing: 0.04em; }
 .clock .est { flex-basis: 100%; letter-spacing: 0; font-weight: 500; }
 .setnote { font-style: italic; color: #6B4E16; }
+.demorow { margin-top: -4px; }
+a.demo { font-weight: 600; text-decoration: none; white-space: nowrap; }
+.demorow a.demo { display: inline-block; min-height: 32px; line-height: 32px; }
+a.demo:active { opacity: .6; }
