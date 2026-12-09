@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.2.15';
+  var VERSION = '1.2.16';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -84,6 +84,12 @@
     check: null, body: null, cardio: null, persisted: false, installEvt: null, updateReady: null };
 
   /* ---------- helpers ---------- */
+  /* v1.2.15: last line of an exercise description links to a short demo clip. Opens in a new tab. */
+  function demoLink(name, inline) {
+    var d = P.demo(name);
+    var a = '<a class="demo" href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">Watch demo \u2197</a>';
+    return inline ? a : '<div class="demorow">' + a + '<span class="small"> ' + esc(d.src) + '</span></div>';
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -212,7 +218,7 @@
     UI.warmPre = false;
     return DB.active;
   }
-  /* v1.2.13: session clock (elapsed since the session started). v1.2.15: plus a stopwatch Paul controls (Start / Pause / Reset); it never runs on its own.
+  /* v1.2.13: session clock (elapsed since the session started). v1.2.16: plus a stopwatch Paul controls (Start / Pause / Reset); it never runs on its own.
      a.swAcc = ms banked while paused, a.swOn = start time of the current run (0 = paused). */
   function hms(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return (h ? h + ':' + pad(m) : m) + ':' + pad(sec % 60); }
   function swMs(a) { return (a.swAcc || 0) + (a.swOn ? Date.now() - a.swOn : 0); }
@@ -542,6 +548,7 @@
       (ex.care || ex.pt ? '<div class="row" style="flex-wrap:wrap;gap:6px">' + (ex.care ? '<span class="tag care">SHOULDER CARE · pain rule applies</span>' : '') + (ex.pt ? '<span class="tag pt">CHECK WITH PT before doing this</span>' : '') + '</div>' : '') +
       (swappedEx ? '<div class="small">Swapped in for ' + esc(ex.n) + ' in ' + esc(sess.name) + ' only. Logged under its own name.</div>' : '') +
       '<div class="cue">' + esc(swappedEx ? 'Same purpose as ' + ex.n + '. Use the usual technique for this exercise.' : ex.cue) + '</div>' +
+      demoLink(name) +
       (r.note ? '<div class="note info">' + esc(r.note) + '</div>' : '') +
       warmSetsHtml(ex, adv, r, a.wk, u, a.key) +
       (adv.kind !== 'first' || !sets.length ? '<div class="small"><b>Suggestion:</b> ' + esc(ex.unit === 'bw' ? 'Reps as prescribed.' : num(adv.w) + ' ' + (ex.invert ? 'lb assistance' : u) + '. ' + adv.why) + '</div>' : '') +
@@ -897,7 +904,7 @@
     h += P.GUIDE.map(function (g) {
       var open = UI.guideOpen === g.id;
       return '<div class="card" id="g-' + g.id + '" style="overflow:hidden;scroll-margin-top:12px"><button class="acc' + (open ? ' open' : '') + '" data-a="guide" data-v="' + g.id + '" aria-expanded="' + open + '"><span class="t">' + esc(g.title) + '</span>' + IC.down + '</button>' +
-        (open ? '<ul class="accbody">' + g.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><button class="btn link" style="padding:0 16px 12px;min-height:40px" data-a="guide-top">Back to contents</button>' : '') + '</div>';
+        (open ? '<ul class="accbody">' + g.lines.map(function (l) { return '<li>' + esc(l) + (g.id === 'moves' && /^[^:(]+ \([^)]*\):/.test(l) ? ' ' + demoLink(l.split(' (')[0], true) : '') + '</li>'; }).join('') + '</ul><button class="btn link" style="padding:0 16px 12px;min-height:40px" data-a="guide-top">Back to contents</button>' : '') + '</div>';
     }).join('');
     h += '<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="' + P.GUIDE_URL + '" target="_blank" rel="noopener">Open the full program guide</a>';
     return h + '</div>';

@@ -398,9 +398,59 @@ var PROGRAM = (function () {
 
   ];
 
+  /* v1.2.15: short demo clip per exercise. MuscleWiki pages loop a few-second front and side video, free, no sign-in.
+     Exercises not listed here (mostly swap alternatives, and moves with no close MuscleWiki match) fall back to a YouTube search. */
+  var MW = 'https://musclewiki.com/exercise/';
+  var DEMO = {
+    'Assisted pull-up': 'machine-assisted-pull-up',
+    'Barbell deadlift': 'barbell-deadlift',
+    'Bulgarian split squat': 'dumbbell-bulgarian-split-squat',
+    'Cable external rotation': 'cable-external-rotation',
+    'Cable lateral raise': 'cable-low-single-arm-lateral-raise',
+    'Chest-supported row': 'dumbbell-laying-incline-row',
+    'EZ-bar curl': 'ez-bar-curl',
+    'Explosive cable woodchop': 'cable-standing-low-to-high-wood-chopper',
+    'Face pull': 'machine-face-pulls',
+    'Hack squat': 'machine-hack-squat',
+    'Half-kneeling cable chop': 'cable-half-kneeling-high-to-low-wood-chopper',
+    'Half-kneeling landmine press': 'landmine-half-kneeling-single-arm-overhead-press',
+    'Hip thrust': 'barbell-hip-thrust',
+    'Incline DB curl': 'dumbbell-incline-curl',
+    'Kettlebell swing': 'kettlebell-swing',
+    'Kneeling cable crunch': 'cable-rope-kneeling-crunch',
+    'Landmine rotation (rainbow)': 'landmine-oblique-twist',
+    'Lat pulldown (neutral grip)': 'neutral-pulldown',
+    'Leg extension': 'machine-leg-extension',
+    'Low-incline DB press': 'dumbbell-incline-bench-press',
+    'Neutral-grip DB bench press': 'dumbbell-neutral-bench-press',
+    'Pallof press': 'cable-pallof-press',
+    'Romanian deadlift': 'barbell-romanian-deadlift',
+    'Rope triceps pushdown': 'cable-rope-pushdown',
+    'Rope pushdown': 'cable-rope-pushdown',
+    'Seated calf raise': 'machine-seated-calf-raises',
+    'Seated leg curl': 'machine-seated-leg-curl',
+    'Single-arm DB row': 'dumbbell-single-arm-row',
+    'Single-arm cable pushdown': 'cable-single-arm-rope-pushdown',
+    'Single-leg leg press': 'machine-single-leg-leg-press',
+    'Single-leg standing calf raise': 'dumbbell-single-leg-calf-raise',
+    'Belt squat': 'machine-belt-squat',
+    'DB pullover': 'dumbbell-pullover',
+    'Farmer carry': 'kettlebell-farmers-carry',
+    'Step-up': 'dumbbell-step-up',
+    'Sumo deadlift': 'barbell-sumo-deadlift'
+  };
+  function base(n) { return String(n || '').replace(/\s*\([^)]*\)/g, '').trim(); }
+  function demo(name) {
+    var n = String(name || ''), b = base(n), slug = DEMO[n] || DEMO[b];
+    if (!slug) Object.keys(DEMO).forEach(function (k) { if (!slug && base(k) === b) slug = DEMO[k]; });
+    if (slug) return { url: MW + slug, src: 'MuscleWiki' };
+    var q = b.replace(/[\u2018\u2019]/g, "'");
+    return { url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' exercise form short'), src: 'YouTube search' };
+  }
+
   var NUTRITION = { kcal: [1880, 2080], protein: [140, 160], steps: [8000, 10000], carbs: [150, 200], fat: [60, 70], fiber: 30, drinksWeek: 2, gramsPerDrink: 14, minKcal: 1000,
     lossPerWeek: [0.5, 1.0], proteinAdd: [10, 20, 30, 40] };
 
-  return { NUTRITION: NUTRITION, SESSIONS: SESSIONS, PHASES: PHASES, PHASE_LONG: PHASE_LONG, rx: rx, rirFor: rirFor, estimate: estimate, estTxt: estTxt, WARMUP: WARMUP, ramp: ramp, CALENDAR_DAY: CALENDAR_DAY, INTERVALS: INTERVALS, FRIDAY: FRIDAY, GUIDE: GUIDE, WEEKS: 12,
+  return { NUTRITION: NUTRITION, SESSIONS: SESSIONS, PHASES: PHASES, PHASE_LONG: PHASE_LONG, rx: rx, rirFor: rirFor, estimate: estimate, estTxt: estTxt, WARMUP: WARMUP, ramp: ramp, CALENDAR_DAY: CALENDAR_DAY, INTERVALS: INTERVALS, FRIDAY: FRIDAY, GUIDE: GUIDE, demo: demo, WEEKS: 12,
     MEASURE_DAYS: 28, GUIDE_URL: 'https://claude.ai/artifact/HjcDSYgQS5MmXot8NTPPYK' };
 })();
