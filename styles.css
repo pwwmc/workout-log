@@ -144,16 +144,21 @@ textarea { min-height: 84px; resize: none; }
 /* v1.2.10: hints in blank fields must not look like saved values */
 .stepper input::placeholder, .pairbox input::placeholder { color: #C9C3B8; font-weight: 500; opacity: 1; }
 
-/* v1.2.13 session clock */
-.clock { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 4px 12px; background: #1F2329; color: #fff; padding: 10px 16px; border-radius: 0; }
+/* v1.3.2 session clock + timer: two matching panels */
+.clock { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; background: #1F2329; color: #fff; padding: 12px 16px; }
 .scroll .clock { border-radius: 14px; }
-.clock .ct { font-family: var(--display); font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.clock .cl { font-size: 13px; font-weight: 600; color: #C9CDD3; letter-spacing: 0.04em; }
-.clock .est { flex-basis: 100%; letter-spacing: 0; font-weight: 500; }
-.setnote { font-style: italic; color: #6B4E16; }
-.clock .swb { height: 40px; min-width: 72px; padding: 0 12px; border-radius: 10px; font-size: 16px; font-weight: 700; border: 2px solid #5B616B; background: transparent; color: #fff; }
+.cpanels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cpanel { display: flex; flex-direction: column; gap: 6px; background: #2A2F37; border-radius: 12px; padding: 10px 12px 12px; min-width: 0; }
+.chead { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.clock .cl { font-size: 13px; font-weight: 700; color: #C9CDD3; letter-spacing: 0.06em; }
+.cstate { font-size: 12px; font-weight: 600; color: #8E949C; }
+.cstate.on { color: #86EFAC; }
+.clock .ct { font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.clock .swb { height: 40px; min-width: 0; padding: 0 6px; border-radius: 10px; font-size: 15px; font-weight: 700; border: 2px solid #5B616B; background: transparent; color: #fff; }
 .clock .swb.go { border: none; background: #fff; color: #1F2329; }
-.clock .swb:disabled { opacity: 0.4; }
+.clock .swb:disabled { opacity: 0.35; }
+.clock .est { letter-spacing: 0; font-weight: 500; font-size: 13px; }
 .demorow { margin-top: -4px; }
 a.demo { font-weight: 600; text-decoration: none; white-space: nowrap; }
 .demorow a.demo { display: inline-block; min-height: 32px; line-height: 32px; }

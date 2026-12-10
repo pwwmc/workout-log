@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.3.1';
+  var VERSION = '1.3.2';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -227,17 +227,20 @@
   function clkMs(a) { return a ? (a.clkAcc || 0) + (a.clkOn ? Date.now() - a.clkOn : 0) : 0; }
   function clkUsed(a) { return !!(a && (a.clkOn || a.clkAcc)); }
   function clockTxt(a) { return { el: hms(clkMs(a) / 1000), sw: hms(swMs(a || {}) / 1000) }; }
+  /* v1.3.2: two matching panels, same layout: title + state, time, then Start/Pause/Resume and Reset filling the panel width. */
+  function clockPanel(title, t, id, on, used, tog, rst) {
+    return '<div class="cpanel"><div class="chead"><span class="cl">' + title + '</span><span class="cstate' + (on ? ' on' : '') + '">' + (on ? 'Running' : used ? 'Paused' : 'Stopped') + '</span></div>' +
+      '<span class="ct" id="' + id + '">' + t + '</span>' +
+      '<div class="cbtns"><button class="swb' + (on ? '' : ' go') + '" data-a="' + tog + '">' + (on ? 'Pause' : used ? 'Resume' : 'Start') + '</button>' +
+      '<button class="swb" data-a="' + rst + '"' + (used ? '' : ' disabled') + '>Reset</button></div></div>';
+  }
   function clockHtml(a, key, wk) {
     a = a || null; var k = a ? a.key : key, w = a ? a.wk : wk;
-    var c = clockTxt(a), est = P.estTxt(k, w), used = a && (a.swOn || a.swAcc), cu = clkUsed(a);
-    return '<div class="clock" role="timer"><div class="stack" style="gap:4px"><span class="cl">SESSION' + (cu && !a.clkOn ? ' · PAUSED' : '') + '</span><span class="ct" id="clk-el">' + c.el + '</span>' +
-      '<div class="row" style="gap:6px"><button class="swb' + (a && a.clkOn ? '' : ' go') + '" data-a="clk-toggle">' + (a && a.clkOn ? 'Pause' : cu ? 'Resume' : 'Start') + '</button>' +
-      '<button class="swb" data-a="clk-reset"' + (cu ? '' : ' disabled') + '>Reset</button></div></div>' +
-      (!a ? '' :
-      '<div class="stack" style="gap:4px;align-items:flex-end"><span class="cl">TIMER</span><span class="ct" id="clk-sw">' + c.sw + '</span>' +
-      '<div class="row" style="gap:6px"><button class="swb' + (a.swOn ? '' : ' go') + '" data-a="sw-toggle">' + (a.swOn ? 'Pause' : used ? 'Resume' : 'Start') + '</button>' +
-      '<button class="swb" data-a="sw-reset"' + (used ? '' : ' disabled') + '>Reset</button></div></div>') +
-      (est ? '<div class="cl est">Estimate ' + esc(est) + '</div>' : '') + '</div>';
+    var c = clockTxt(a), est = P.estTxt(k, w);
+    return '<div class="clock" role="timer"><div class="cpanels">' +
+      clockPanel('SESSION', c.el, 'clk-el', !!(a && a.clkOn), clkUsed(a), 'clk-toggle', 'clk-reset') +
+      clockPanel('TIMER', c.sw, 'clk-sw', !!(a && a.swOn), !!(a && (a.swOn || a.swAcc)), 'sw-toggle', 'sw-reset') + '</div>' +
+      (est ? '<div class="cl est">Session estimate ' + esc(est) + '</div>' : '') + '</div>';
   }
   function sessSets(sid) { return DB.sets.filter(function (s) { return s.sid === sid; }); }
   function exSets(a, i) { return DB.sets.filter(function (s) { return s.sid === a.sid && s.exi === i; }); }
@@ -1253,7 +1256,7 @@
     },
     hist: function (v) { UI.exHistFrom = UI.screen === 'ex' ? 'ex' : 'progress'; UI.exHist = v; UI.screen = 'exhist'; window.scrollTo(0, 0); },
     'hist-back': function () { if (UI.exHistFrom === 'ex' && DB.active) UI.screen = 'ex'; else { UI.screen = null; UI.tab = 'progress'; } },
-    'sw-toggle': function () { var a = DB.active; if (!a) return; if (a.swOn) { a.swAcc = (a.swAcc || 0) + Date.now() - a.swOn; a.swOn = 0; } else a.swOn = Date.now(); save(); },
+    'sw-toggle': function () { var a = DB.active; if (a && a.key !== currentKey() && UI.screen !== 'ex') return; if (!a) a = ensureActive(currentKey()); if (a.swOn) { a.swAcc = (a.swAcc || 0) + Date.now() - a.swOn; a.swOn = 0; } else a.swOn = Date.now(); save(); },
     'sw-reset': function () { var a = DB.active; if (!a) return; a.swAcc = 0; a.swOn = 0; save(); },
     'clk-toggle': function () {
       var a = DB.active; if (a && a.key !== currentKey()) return;
