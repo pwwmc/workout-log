@@ -158,3 +158,32 @@ textarea { min-height: 84px; resize: none; }
 a.demo { font-weight: 600; text-decoration: none; white-space: nowrap; }
 .demorow a.demo { display: inline-block; min-height: 32px; line-height: 32px; }
 a.demo:active { opacity: .6; }
+
+/* v1.3.0: Progress Trends/Calendar toggle and calendar view */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #E7E3DA; border-radius: 14px; }
+.seg button { min-height: 44px; border: none; border-radius: 11px; background: transparent; font-size: 17px; font-weight: 700; color: var(--muted); }
+.seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.calhead { gap: 6px; }
+.calmo { text-align: center; font-family: var(--display); font-size: 20px; font-weight: 700; }
+.calnav { width: 48px; height: 44px; border: 1px solid var(--line2); border-radius: 12px; background: #fff; font-size: 26px; line-height: 1; color: var(--ink); }
+.calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.caldow { text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); padding-bottom: 2px; }
+.cday { position: relative; min-height: 50px; padding: 4px 0 3px; border-radius: 10px; border: 1px solid var(--rule); background: #fff; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.cday .dn { font-size: 16px; font-weight: 700; line-height: 1.1; }
+.cday .dc { font-size: 11px; font-weight: 700; color: var(--muted); min-height: 13px; letter-spacing: .02em; }
+.cday.str { background: var(--blue); border-color: var(--blue); color: #fff; }
+.cday.str .dc { color: #DCE5FB; }
+.cday.car { background: var(--green-soft); border-color: var(--green); }
+.cday.car .dc { color: var(--green-ink); }
+.cday.plan { border: 2px dashed #93A8E6; }
+.cday.today .dn { text-decoration: underline; text-underline-offset: 3px; }
+.cday.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
+.cdot { position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--green-dot); border: 1.5px solid #fff; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lg { position: relative; display: inline-block; width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line2); background: #fff; }
+.lg.str { background: var(--blue); border-color: var(--blue); }
+.lg.car { background: var(--green-soft); border-color: var(--green); }
+.lg.plan { border: 2px dashed #93A8E6; }
+.lg .cdot { top: -3px; right: -3px; width: 8px; height: 8px; }
+:root { --green: #15803D; --green-ink: #14532D; --green-soft: #DCFCE7; --green-dot: #22C55E; }
