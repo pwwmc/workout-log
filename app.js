@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.3.0';
+  var VERSION = '1.3.1';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -218,18 +218,25 @@
     UI.warmPre = false;
     return DB.active;
   }
-  /* v1.2.13: always-on session clock. Elapsed since the session opened, plus time since the last logged set (setup and moving between stations show up here). */
+  /* v1.2.13: session clock (elapsed since the session started). v1.2.16: plus a stopwatch Paul controls (Start / Pause / Reset); it never runs on its own.
+     a.swAcc = ms banked while paused, a.swOn = start time of the current run (0 = paused). */
   function hms(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return (h ? h + ':' + pad(m) : m) + ':' + pad(sec % 60); }
-  function lastSetT(a) { return sessSets(a.sid).reduce(function (m, s) { var t = setTime(s); return t && t > m ? t : m; }, 0); }
-  function clockTxt(a) {
-    var now = Date.now(), last = lastSetT(a);
-    return { el: hms((now - a.startedAt) / 1000), gap: last > a.startedAt ? hms((now - last) / 1000) : null };
-  }
-  function clockHtml(a) {
-    if (!a) return '';
-    var c = clockTxt(a), est = P.estTxt(a.key, a.wk);
-    return '<div class="clock" role="timer"><div class="stack" style="gap:0"><span class="cl">SESSION</span><span class="ct" id="clk-el">' + c.el + '</span></div>' +
-      '<div class="stack" style="gap:0;text-align:right"><span class="cl">SINCE LAST SET</span><span class="ct" id="clk-gap">' + (c.gap || '–') + '</span></div>' +
+  function swMs(a) { return (a.swAcc || 0) + (a.swOn ? Date.now() - a.swOn : 0); }
+  /* v1.3.1: the session clock is manual too (Paul): a.clkAcc / a.clkOn work like the stopwatch. Opening an exercise or logging a set
+     creates the session record but never starts the clock. Finish saves the clock time; if it was never started, Finish asks for the time. */
+  function clkMs(a) { return a ? (a.clkAcc || 0) + (a.clkOn ? Date.now() - a.clkOn : 0) : 0; }
+  function clkUsed(a) { return !!(a && (a.clkOn || a.clkAcc)); }
+  function clockTxt(a) { return { el: hms(clkMs(a) / 1000), sw: hms(swMs(a || {}) / 1000) }; }
+  function clockHtml(a, key, wk) {
+    a = a || null; var k = a ? a.key : key, w = a ? a.wk : wk;
+    var c = clockTxt(a), est = P.estTxt(k, w), used = a && (a.swOn || a.swAcc), cu = clkUsed(a);
+    return '<div class="clock" role="timer"><div class="stack" style="gap:4px"><span class="cl">SESSION' + (cu && !a.clkOn ? ' · PAUSED' : '') + '</span><span class="ct" id="clk-el">' + c.el + '</span>' +
+      '<div class="row" style="gap:6px"><button class="swb' + (a && a.clkOn ? '' : ' go') + '" data-a="clk-toggle">' + (a && a.clkOn ? 'Pause' : cu ? 'Resume' : 'Start') + '</button>' +
+      '<button class="swb" data-a="clk-reset"' + (cu ? '' : ' disabled') + '>Reset</button></div></div>' +
+      (!a ? '' :
+      '<div class="stack" style="gap:4px;align-items:flex-end"><span class="cl">TIMER</span><span class="ct" id="clk-sw">' + c.sw + '</span>' +
+      '<div class="row" style="gap:6px"><button class="swb' + (a.swOn ? '' : ' go') + '" data-a="sw-toggle">' + (a.swOn ? 'Pause' : used ? 'Resume' : 'Start') + '</button>' +
+      '<button class="swb" data-a="sw-reset"' + (used ? '' : ' disabled') + '>Reset</button></div></div>') +
       (est ? '<div class="cl est">Estimate ' + esc(est) + '</div>' : '') + '</div>';
   }
   function sessSets(sid) { return DB.sets.filter(function (s) { return s.sid === sid; }); }
@@ -265,14 +272,14 @@
     var a = DB.active;
     if (!a) { var key = currentKey(); a = ensureActive(key); }
     var sets = sessSets(a.sid);
-    var el = Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)), min = el, adj = false;
-    if (el > longMin(a)) {
+    var el = clkUsed(a) ? Math.max(1, Math.round(clkMs(a) / 60000)) : null, min = el, adj = false;
+    if (el == null || el > longMin(a)) {
       if (blank(UI.finMin) || !(UI.finMin > 0)) { toast('Enter how long you actually trained'); return; }
-      min = Math.round(UI.finMin); adj = min !== el;
+      min = Math.round(UI.finMin); adj = el != null && min !== el;
     }
     if (!sets.length && !confirm('No sets logged. Mark this session as done anyway?')) return;
     /* v1.2.10: endedAt = start + actual minutes, so a forgotten Finish doesn't record hours of gym time. */
-    DB.sessions.push({ id: a.sid, wk: a.wk, key: a.key, date: a.date, startedAt: a.startedAt, endedAt: adj ? a.startedAt + min * 60000 : Date.now(), min: min, minAdjusted: adj || undefined, light: !!(DB.lighten && DB.lighten.wk === a.wk) });
+    DB.sessions.push({ id: a.sid, wk: a.wk, key: a.key, date: a.date, startedAt: a.startedAt, endedAt: a.startedAt + min * 60000, min: min, minAdjusted: adj || undefined, clock: el != null || undefined, light: !!(DB.lighten && DB.lighten.wk === a.wk) });
     UI.finMin = null;
     if (a.wk === DB.pos.wk && DB.pos.done.indexOf(a.key) < 0) DB.pos.done.push(a.key);
     if (DB.pos.done.length >= 4) {
@@ -297,8 +304,8 @@
     } catch (e) { /* ignore */ }
   }
   setInterval(function () {
-    var a = DB.active, e = document.getElementById('clk-el'); if (!a || !e) return;
-    var c = clockTxt(a), g = document.getElementById('clk-gap'); e.textContent = c.el; if (g) g.textContent = c.gap || '–';
+    var a = DB.active, e = document.getElementById('clk-el'); if (!a || !e || !(a.clkOn || a.swOn)) return;
+    var c = clockTxt(a), g = document.getElementById('clk-sw'); e.textContent = c.el; if (g) g.textContent = c.sw;
   }, 1000);
   setInterval(function () {
     var a = DB.active; if (!a || !a.timerEnd || a.restDone) return;
@@ -466,7 +473,7 @@
     if (DB.lighten && DB.lighten.wk === wk) h += '<div class="note info">This week runs about ' + Math.round((1 - DB.lighten.f) * 100) + '% lighter with one set fewer, after your break.</div>';
     h += breakBanner();
     if (a && a.date < today()) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' from ' + fmtDay(a.date) + ' was never finished, so it is still showing. Finish it to count it, or discard it to see today\u2019s session.</span><div class="grid2"><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button><button class="btn ghost" style="min-height:44px" data-a="choose">Discard…</button></div></div>';
-    if (a && a.date >= today() && Date.now() - a.startedAt > longMin(a) * 60000) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' has been open ' + fmtMin(Math.round((Date.now() - a.startedAt) / 60000)) + '. If you\u2019re done, finish it now. You\u2019ll be asked for the actual time.</span><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button></div>';
+    if (a && a.date >= today() && a.clkOn && clkMs(a) > longMin(a) * 60000) h += '<div class="note warn stack" style="gap:8px"><span>' + esc(sess.name) + ' clock has been running ' + fmtMin(Math.round(clkMs(a) / 60000)) + '. If you\u2019re done, finish it now. You\u2019ll be asked for the actual time.</span><button class="btn ghost" style="min-height:44px" data-a="finish-open">Finish it</button></div>';
     var mk = missedYesterday();
     if (mk) h += '<div class="note warn stack" style="gap:8px"><span>You missed ' + esc(getSession(mk).name) + ' yesterday. Do it today and push the rest of this week back one day? You give up Saturday\u2019s rest day, and next Sunday is back to normal.</span><div class="grid2"><button class="btn ghost" style="min-height:44px" data-a="shift-start">Shift this week</button><button class="btn ghost" style="min-height:44px" data-a="shift-no">No thanks</button></div></div>';
     if (shiftOn()) h += '<div class="note info row" style="gap:10px"><span class="grow">This week is running one day late. Back to the normal calendar ' + fmtDay(addDays(DB.shift.until, 1)) + '.</span><button class="btn ghost" style="min-height:44px" data-a="shift-undo">Undo</button></div>';
@@ -502,7 +509,7 @@
     }).join('');
     h += '<div class="row"><div class="progress"><div style="width:' + Math.round(doneEx / sess.ex.length * 100) + '%"></div></div><div style="font-size:16px;font-weight:600;white-space:nowrap">' + doneEx + ' of ' + sess.ex.length + ' done</div></div>';
     if (a && a.date >= today()) h += clockHtml(a);
-    else if (!a) h += '<button class="btn primary" data-a="clock-start">Start session clock</button><div class="small" style="margin-top:-6px">Tap when you start the warm-up, so setup and moving between stations count. Ticking the warm-up or opening an exercise also starts it.</div>';
+    else if (!a) h += clockHtml(null, key, wk) + '<div class="small" style="margin-top:-6px">The session clock only runs when you tap Start. Pause it for breaks; Finish saves its time.</div>';
     var warm = a ? a.warm : UI.warmPre;
     var wu = P.WARMUP[key];
     h += '<div class="warmwrap' + (warm ? ' on' : '') + '"><button class="warm' + (warm ? ' on' : '') + '" data-a="warm" aria-pressed="' + !!warm + '"><span class="box">' + (warm ? IC.check : '') + '</span><span class="stack" style="gap:2px"><span style="font-size:18px;font-weight:600">Warm-up, ' + esc(wu ? wu.mins : '8–10 min') + '</span><span class="small">' + (wu ? 'Bike or elliptical 5 min, then ' + (wu.steps.length - 1) + ' mobility moves. Ramp-up sets are on each exercise.' : 'Bike 5 min, then mobility.') + '</span></span></button>' +
@@ -637,16 +644,16 @@
         '<span class="' + (nx.kind === 'up' ? 'tag uni' : 'small') + '" style="font-weight:700;white-space:nowrap">' + esc(nextTxt) + '</span></div>' +
         '<span class="small">' + d + ' of ' + r.sets + ' sets · best ' + setTxt(ex, best, true) + '</span>' + gapTxt + '</div>';
     }).join('');
-    var mins = a ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : 0, long = a && mins > longMin(a), longCard = '';
+    var noClk = a && !clkUsed(a), mins = a && !noClk ? Math.max(1, Math.round(clkMs(a) / 60000)) : 0, long = a && (noClk || mins > longMin(a)), longCard = '';
     if (long) {
-      var lastT = sets.reduce(function (m, s) { var t = setTime(s); return t && t > m ? t : m; }, 0);
-      var sug = lastT > a.startedAt ? Math.round((lastT - a.startedAt) / 60000) + 5 : null;
-      if (sug != null && sug >= mins) sug = null;
+      var ts = sets.map(setTime).filter(function (t) { return t; }), firstT = ts.length ? Math.min.apply(null, ts) : 0, lastT = ts.length ? Math.max.apply(null, ts) : 0;
+      var sug = firstT ? Math.round((lastT - firstT) / 60000) + 15 : null; /* first to last set, plus about 10 min warm-up and 5 min after */
+      if (sug != null && !noClk && sug >= mins) sug = null;
       UI._finSug = sug || estMid(a);
-      longCard = '<div class="note warn stack" style="gap:10px"><span>This session has been open ' + fmtMin(mins) + '. If you forgot to tap Finish, enter how long you actually trained. Only that time is saved.</span>' +
+      longCard = '<div class="note warn stack" style="gap:10px"><span>' + (noClk ? 'The session clock wasn\u2019t started, so enter how long you trained.' : 'The session clock shows ' + fmtMin(mins) + '. If you forgot to pause it, enter how long you actually trained.') + ' Only that time is saved.</span>' +
         stepper('Actual workout time (minutes)', blank(UI.finMin) ? '' : String(UI.finMin), 'fin-min', 'fin-step', true, 'numeric', sug ? String(sug) : String(estMid(a))) +
-        '<div class="grid2">' + (sug ? '<button class="btn ghost" style="min-height:44px" data-a="fin-set" data-v="' + sug + '">Last set + 5 min: ' + sug + '</button>' : '') +
-        '<button class="btn ghost" style="min-height:44px" data-a="fin-set" data-v="' + mins + '">It really was ' + fmtMin(mins) + '</button></div></div>';
+        '<div class="grid2">' + (sug ? '<button class="btn ghost" style="min-height:44px" data-a="fin-set" data-v="' + sug + '">From your sets: ' + sug + ' min</button>' : '') +
+        (noClk ? '' : '<button class="btn ghost" style="min-height:44px" data-a="fin-set" data-v="' + mins + '">It really was ' + fmtMin(mins) + '</button>') + '</div></div>';
       if (!blank(UI.finMin)) mins = Math.round(UI.finMin);
     }
     var h = '<div class="topbar"><button class="back" data-a="back">' + IC.back + 'Back</button></div><div class="scroll">' +
@@ -1237,9 +1244,7 @@
     warm: function () {
       var key = currentKey();
       if (DB.active && DB.active.key === key) { DB.active.warm = !DB.active.warm; save(); return; }
-      if (DB.active) { UI.warmPre = !UI.warmPre; return; }
-      /* v1.2.13: warm-up ticked before the clock was started: start it now, backdated by the 10-min warm-up. */
-      var a = ensureActive(key); a.warm = true; a.startedAt = Date.now() - 10 * 60000; save(); toast('Session clock started (counting the 10-min warm-up)');
+      UI.warmPre = !UI.warmPre;
     },
     'set-note': function (v) {
       var x = DB.sets.filter(function (s) { return s.id === v; })[0]; if (!x) return true;
@@ -1248,7 +1253,15 @@
     },
     hist: function (v) { UI.exHistFrom = UI.screen === 'ex' ? 'ex' : 'progress'; UI.exHist = v; UI.screen = 'exhist'; window.scrollTo(0, 0); },
     'hist-back': function () { if (UI.exHistFrom === 'ex' && DB.active) UI.screen = 'ex'; else { UI.screen = null; UI.tab = 'progress'; } },
-    'clock-start': function () { if (DB.active) return; ensureActive(currentKey()); save(); toast('Session clock started'); },
+    'sw-toggle': function () { var a = DB.active; if (!a) return; if (a.swOn) { a.swAcc = (a.swAcc || 0) + Date.now() - a.swOn; a.swOn = 0; } else a.swOn = Date.now(); save(); },
+    'sw-reset': function () { var a = DB.active; if (!a) return; a.swAcc = 0; a.swOn = 0; save(); },
+    'clk-toggle': function () {
+      var a = DB.active; if (a && a.key !== currentKey()) return;
+      if (!a) a = ensureActive(currentKey());
+      if (a.clkOn) { a.clkAcc = (a.clkAcc || 0) + Date.now() - a.clkOn; a.clkOn = 0; } else a.clkOn = Date.now();
+      save();
+    },
+    'clk-reset': function () { var a = DB.active; if (!a || !confirm('Reset the session clock to 0:00?')) return; a.clkAcc = 0; a.clkOn = 0; save(); },
     'finish-open': function () { UI.screen = 'finish'; UI.finMin = null; wake(false); },
     finish: function () { finishSession(); return true; },
     'fin-set': function (v) { UI.finMin = +v; },

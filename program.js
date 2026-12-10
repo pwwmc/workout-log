@@ -266,7 +266,7 @@ var PROGRAM = (function () {
       'Sat: off. Optional easy zone 2 walk 30–45 min. Weekly review and export.',
       'Every lifting day starts with the warm-up, then the power drills, while you are fresh.',
       'Session times are worked out from the plan: the 10-min warm-up, ramp-up sets, every working set (both sides on single-side lifts), the prescribed rests, and 2–3 min to move and set up between stations. The low end assumes the bottom of the rep range and rests on the clock; the high end, the top of the range and rests about 25% longer. Today shows the estimate for the current week.',
-      'Session clock: tap Start session clock on Today when you begin the warm-up (ticking the warm-up or opening an exercise also starts it). It stays on screen during the workout with the total time and the time since your last logged set, so setup and moving between stations show.',
+      'Session clock: it only runs when you tap Start (on Today or any exercise screen). Pause stops it for a break or when you are done, Resume carries on, and Reset sets it back to 0:00. Opening an exercise or logging a set never starts it. Finish saves the clock time as your workout time; if you never started it, Finish asks how long you trained. Next to it is a separate timer you control the same way, for setup or anything else you want to time. The rest timer after each set works as before.',
       'Every day: PT exercises first, plus 5–10 min mobility. Upper days stay 72 hours apart (Mon and Thu) for the left shoulder.'
     ] },
     { id: 'warm', title: 'Warm-up (about 10 min + ramp-up sets)', lines: [
