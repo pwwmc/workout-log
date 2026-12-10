@@ -3,7 +3,7 @@
   'use strict';
   var P = PROGRAM;
   var KEY = 'workoutlog.v1';
-  var VERSION = '1.3.2';
+  var VERSION = '1.3.3';
   var ORDER = ['LA', 'UA', 'LB', 'UB'];
 
   /* ---------- storage ---------- */
@@ -232,7 +232,7 @@
     return '<div class="cpanel"><div class="chead"><span class="cl">' + title + '</span><span class="cstate' + (on ? ' on' : '') + '">' + (on ? 'Running' : used ? 'Paused' : 'Stopped') + '</span></div>' +
       '<span class="ct" id="' + id + '">' + t + '</span>' +
       '<div class="cbtns"><button class="swb' + (on ? '' : ' go') + '" data-a="' + tog + '">' + (on ? 'Pause' : used ? 'Resume' : 'Start') + '</button>' +
-      '<button class="swb" data-a="' + rst + '"' + (used ? '' : ' disabled') + '>Reset</button></div></div>';
+      '<button class="swb rst" data-a="' + rst + '" aria-label="Reset ' + title.toLowerCase() + '" title="Reset"' + (used ? '' : ' disabled') + '>\u21BA</button></div></div>';
   }
   function clockHtml(a, key, wk) {
     a = a || null; var k = a ? a.key : key, w = a ? a.wk : wk;
